@@ -1,0 +1,65 @@
+[repository]
+dependencies = []
+id = "Heimdall"
+name = "Heimdall"
+uuid = "54fd704f-d88a-4944-a516-a3bc965dc046"
+source_exclude = []
+
+[repository.documentation]
+root_dir = "${SAMGRAHA_DOCS_DIR}"
+domain = [
+    "readme",
+    "vision",
+    "philosophy",
+    "architecture",
+    "feature",
+    "feature-technical",
+    "engineering",
+    "external-context",
+]
+domain_exclusion = []
+
+[repository.ignore]
+patterns = [
+    "**/node_modules/**",
+    "**/target/**",
+    "**/.git/**",
+    "**/audit-standards/**",
+]
+
+[repository.implementation]
+dir = "${SAMGRAHA_IMPLEMENTATION_DIR}"
+
+[compilation]
+watch = false
+debounce_ms = 100
+batch_size = 100
+
+[compilation.documentation]
+standards = []
+
+[resolver]
+metadata_cache = true
+metadata_ttl = "24h"
+knowledge_ttl = "720h"
+auto_refresh = true
+registry_type = "file"
+
+[knowledge]
+dependencies = []
+interests = []
+
+[ai]
+
+[audit]
+default_severity = "suggestion"
+providers = ["deterministic"]
+
+[audit.gates]
+
+[output]
+format = "text"
+color = true
+
+[report]
+dir = "${SAMGRAHA_REPORT_DIR}"
