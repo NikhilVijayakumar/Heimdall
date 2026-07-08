@@ -2,7 +2,19 @@
 
 > **Document ID:** TAP-PHILOSOPHY-001  
 > **Status:** Approved  
-> **Version:** 1.0  
+> **Version:** 1.0 
+
+---
+
+## Title
+
+Philosophy — Heimdall: Technical Audit Platform (TAP)
+
+---
+
+## System Overview
+
+Heimdall TAP is built on a philosophy of objective, evidence-driven, and reproducible engineering evaluation. The platform operates as a linear pipeline — acquire, audit, evidence, score, analyze, report — where each phase has a single responsibility and communicates through typed contracts. Plugins are isolated; the core never depends on plugin internals. Scores are absolute (quality against a fixed standard) and relative (statistical comparison with robust normalization).
 
 ---
 

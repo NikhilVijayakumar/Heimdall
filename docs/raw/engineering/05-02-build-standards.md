@@ -1,5 +1,17 @@
 # Build Standards
 
+## Title
+
+Build Standards — Heimdall TAP
+
+---
+
+## System Overview
+
+Heimdall follows a `src`-layout Python package managed by `uv` with `setuptools` as build backend. Code is formatted by `ruff` with 100-char line length, type-checked by `mypy` in strict mode, and tested by `pytest` with 85% coverage target. CI runs on GitHub Actions across Windows, macOS, and Linux.
+
+---
+
 ## Purpose
 
 Define the package structure, code style, linting, type-checking, build tooling, and CI/CD conventions for the Heimdall TAP project. Every contributor should produce code that is consistent, typed, linted, and testable without reference to personal preference.
@@ -232,3 +244,50 @@ Optional pre-commit hooks (not enforced, not required):
 - `trailing-whitespace`
 
 No commit hooks that run type-checking or tests (too slow for interactive workflow). CI enforces those gates.
+
+---
+
+## Engineering Principles
+
+The build standards above are derived from Heimdall's core engineering principles: offline-first builds, deterministic dependency resolution, strict typing, and lint-driven code quality. These principles are detailed in `docs/raw/philosophy/02-philosophy.md`.
+
+---
+
+## Technology Selection
+
+The technology stack that these build standards support:
+
+- **Language:** Python 3.12+ — ecosystem depth, cross-platform, fast enough for batch audit workloads
+- **Package manager:** uv — deterministic locking, fast resolution
+- **CLI:** Typer — zero-boilerplate CLI from type annotations
+- **Data models:** Pydantic v2 — validation, serialization, strict typing
+- **Statistics:** NumPy, SciPy — robust statistical computation
+- **Git:** GitPython, dulwich — Git access without shelling out
+
+Full rationale for each choice is documented in `docs/raw/engineering/05-01-technology-selection.md`.
+
+---
+
+## Testing Standards
+
+Tests are organized as unit, integration, and smoke tests under the `tests/` directory. All tests run offline without network access. Target coverage is 85%. The test framework is `pytest` with plugins for coverage, mocking, timeouts, and parallel execution.
+
+Full testing standards are documented in `docs/raw/engineering/05-03-testing-standards.md`.
+
+---
+
+## Build Standards
+
+This document defines Heimdall's build standards: `ruff` for formatting and linting, `mypy` for strict type checking, `uv` for deterministic dependency management, `setuptools` with `pyproject.toml` for build configuration, and GitHub Actions for CI across three OS platforms.
+
+---
+
+## Integration Contract
+
+| Interface | Provider | Consumer | Contract |
+|-----------|----------|----------|----------|
+| Code formatting | `ruff format` | Developer / CI | Ruff 100-char line length, no exceptions |
+| Linting | `ruff check` | Developer / CI | Ruff rule sets F, E, W, I, N, D, UP, B, SIM, ARG, RUF |
+| Type checking | `mypy --strict` | Developer / CI | Strict mode for `src/`, relaxed for `tests/` |
+| Build | `uv build` | CI / Release | sdist + wheel via setuptools |
+| Version | `setuptools-scm` | Build | Derived from Git tags automatically |

@@ -78,3 +78,31 @@ Evidence is written to `evidence/documentation.json`.
 | `markdown-it` or `mistune` (optional) | Structured Markdown parsing |
 
 **Online mode** requires network access for external link validation. Offline mode skips external validation and notes it in the evidence.
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Documentation plugin** | Executes audit rules, collects evidence |
+| **Discovery** | Provides language capabilities for conditional document expectations |
+| **Workspace** | Provides file tree for document existence checks and link resolution |
+| **Report Generator** | Consumes evidence for output formatting |
+
+---
+
+## Component Interactions
+
+The Documentation plugin reads the workspace file tree and parses Markdown files. It queries Discovery capabilities to determine conditional expectations (e.g., TRAINING.md required only if MLOps capabilities detected). No other plugin is consulted. The plugin produces evidence consumed by the Scoring Engine and Report Generator.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| File existence results | Documentation plugin (memory) | Scoring Engine, Report Generator |
+| Link validation results | Documentation plugin (memory) | Scoring Engine, Report Generator |
+| README section analysis | Documentation plugin (memory) | Report Generator (recommendations) |
+| Conditional expectations | Discovery (capability map) | Documentation plugin |

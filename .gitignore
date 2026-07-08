@@ -224,3 +224,9 @@ __marimo__/
 /.idea/modules.xml
 /.idea/vcs.xml
 /.samgraha/knowledge.db
+/.samgraha/knowledge.db-shm
+/.samgraha/knowledge.db-wal
+/.samgraha/manifest.json
+/.samgraha/registry.db
+/.samgraha/registry.db-shm
+/.samgraha/registry.db-wal

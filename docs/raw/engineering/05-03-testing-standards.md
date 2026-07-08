@@ -1,8 +1,31 @@
 # Testing Standards
 
-## Purpose
+## Title
 
-Define how the Heimdall TAP project is tested — framework, test types, coverage requirements, organization, and the offline testing approach. Every code change must be verified by automated tests that can run without network access, Docker, or external services.
+Testing Standards — Heimdall TAP
+
+---
+
+## System Overview
+
+Heimdall uses `pytest` as its sole test framework with plugins for coverage (`pytest-cov`), parallel execution (`pytest-xdist`), mocking (`pytest-mock`), timeouts (`pytest-timeout`), and test ordering (`pytest-randomly`). Tests are organized as unit, integration, and smoke tests, all runnable offline without network access.
+
+---
+
+## Integration Contract
+
+| Interface | Provider | Consumer | Contract |
+|-----------|----------|----------|----------|
+| Plugin unit tests | Test suite | Developer | `Workspace` fixture + `AuditPlugin` → `AuditResult` |
+| Adapter integration | Test suite | Developer | Repository fixture → `Workspace` |
+| CLI smoke test | Test suite | CI pipeline | `CliRunner.invoke()` → exit code + stdout |
+| Coverage measurement | `pytest-cov` | CI gate | `--cov=src/heimdall/ --cov-fail-under=85` |
+
+---
+
+## Build Standards
+
+Build tooling uses `pyproject.toml` with `setuptools`, versioning via `setuptools-scm`, dependency management via `uv`, linting via `ruff`, and type-checking via `mypy`. CI runs lint → type-check → test → build sequentially across OS matrix. Full standards in `docs/raw/engineering/05-02-build-standards.md`.
 
 ## Testing Standards
 
@@ -265,3 +288,15 @@ uv run pytest tests/
 ```
 
 This ensures that every contributor can run the default test suite in an air-gapped environment and get a passing result.
+
+---
+
+## Engineering Principles
+
+The testing standards above follow Heimdall's engineering principles: offline-first (no network in tests), deterministic (locked environments), isolation (test types separated, mocks for external services). Covered in `docs/raw/philosophy/02-philosophy.md`.
+
+---
+
+## Technology Selection
+
+The testing stack uses `pytest` (framework), `pytest-cov` (coverage), `pytest-xdist` (parallel), `pytest-mock` (mocking), `pytest-timeout` (timeout enforcement), and `pytest-randomly` (order randomization). Full technology rationale in `docs/raw/engineering/05-01-technology-selection.md`.

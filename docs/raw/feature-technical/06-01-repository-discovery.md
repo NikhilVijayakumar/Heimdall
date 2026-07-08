@@ -78,6 +78,35 @@ A missing capability does not penalize scoring — it simply marks the correspon
 
 ---
 
+## Participating Components
+
+| Component | Role in Discovery |
+|-----------|-------------------|
+| **Workspace** | Provides prepared repository file tree for scanning |
+| **Discovery plugin** | Scans files, parses manifests, detects capabilities |
+| **Repository Adapter** | Provides source metadata (Git remote, ZIP origin, folder path) |
+
+---
+
+## Component Interactions
+
+The Discovery plugin operates independently. It reads the workspace file tree, parses manifest files, and produces a capability map. No other component is consulted during execution. Downstream audit plugins read the capability map but do not interact with Discovery directly.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Workspace file tree | Workspace (ephemeral) | Discovery plugin |
+| Raw manifest contents | Workspace (ephemeral) | Discovery plugin (parse) |
+| Capability map | Discovery result (memory) | All downstream audit plugins |
+| Source metadata | Repository Adapter (memory) | Discovery plugin, Report Generator |
+
+Discovery owns the capability map until the audit pipeline completes. After completion, ownership transfers to the Report Generator for evidence packaging.
+
+---
+
 ## Notes
 
 - Discovery must complete in under 5 seconds for repositories up to 10,000 files.

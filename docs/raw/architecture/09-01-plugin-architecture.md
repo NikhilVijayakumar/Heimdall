@@ -1,5 +1,11 @@
 # 09-01: Plugin Architecture
 
+## System Overview
+
+Heimdall TAP is a deterministic engineering audit platform built as a linear pipeline: CLI → Repository Adapter → Workspace → Audit Pipeline → Scoring Engine → Statistical Engine → Report Generator. The plugin architecture described in this document powers the Audit Pipeline stage — plugins execute independently, never communicate directly, and produce typed AuditResult contracts consumed by the Scoring Engine.
+
+---
+
 ## Overview
 
 Every engineering audit in Heimdall is a plugin. The platform defines an interface, discovers plugins at runtime, executes them in isolation, and collects results. Plugins never touch scoring, reporting, or statistics.
@@ -207,6 +213,77 @@ def test_infrastructure_plugin():
 
 No platform initialization required. No scoring engine. No other plugins.
 
-## Summary
+---
+
+## Component Model
+
+| Component | Role |
+|-----------|------|
+| **Plugin interface** (`AuditPlugin`) | Contract that every audit module implements |
+| **Plugin registry** | Discovers, validates, and stores plugin references |
+| **Plugin loader** | Instantiates plugins from entry points or explicit registration |
+| **Audit pipeline** | Orchestrates plugin execution order and collects results |
+| **Workspace** | Prepared repository directory passed to each plugin |
+
+The registry and pipeline are platform components. Plugins are external modules that implement the interface.
+
+---
+
+## Communication
+
+Plugins communicate with the platform through typed contracts only:
+
+```
+Platform -> plugin.execute(workspace: Workspace) -> AuditResult
+```
+
+No other communication channel exists:
+- Plugins cannot call back into the platform
+- Plugins cannot read each other's results
+- Plugins cannot access scoring, reporting, or configuration
+- The platform cannot inject data into a plugin during execution
+
+The `Workspace` object is read-only from the plugin's perspective.
+
+---
+
+## Data Flow
+
+```
+Plugin Registry -> [InfrastructurePlugin, TestingPlugin, ...]
+                         │
+Workspace ───────────────┼──────────────────────> prepare()
+                         │
+           ┌─────────────┼─────────────┐
+           ▼             ▼             ▼
+    Infrastructure   Testing     Documentation
+    Plugin           Plugin      Plugin
+           │             │             │
+           ▼             ▼             ▼
+    Infrastructure   Testing     Documentation
+    AuditResult      AuditResult  AuditResult
+           │             │             │
+           └─────────────┼─────────────┘
+                         ▼
+                Scoring Engine
+```
+
+Each plugin receives the same workspace. Each produces an independent `AuditResult`. Results are collected and forwarded to the scoring engine.
+
+---
+
+## Security
+
+| Concern | Mitigation |
+|---------|------------|
+| Plugin crashes | Caught by pipeline; plugin gets score=0, other plugins unaffected |
+| Malicious plugins | Validation hook runs before `execute()`; future versions may sandbox plugin processes |
+| Workspace mutation | Workspace is read-only path; plugin should not write — enforced by convention, enforced by sandbox in future |
+| Resource exhaustion | Per-plugin timeout enforced by pipeline executor |
+| Dependency poisoning | Plugin dependencies resolved at build time via lockfile; runtime discovery uses only registered packages |
+
+---
+
+## Design Summary
 
 The plugin architecture makes Heimdall extensible by design. New audits ship as plugins. The platform does not need to know what a plugin checks internally. Separation of concerns is enforced at the interface level — plugins audit, the platform scores.

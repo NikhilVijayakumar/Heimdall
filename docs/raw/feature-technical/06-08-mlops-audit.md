@@ -87,3 +87,33 @@ Evidence is written to `evidence/mlops.json`.
 **Offline mode:** DVC remote storage check is skipped. All other checks run offline. `dvc status` is run if DVC CLI is available in the environment.
 
 **Online mode:** Remote storage reachability may be optionally verified for bonus context (not scored).
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **MLOps plugin** | Detects MLflow/DVC usage and evaluates MLOps maturity |
+| **Discovery** | Provides mlflow, dvc capability flags |
+| **Workspace** | Provides repository for scanning ML artifacts |
+| **DVC CLI** (optional) | Provides pipeline reproducibility status via `dvc status` |
+| **Scoring Engine** | Applies weights for tracking, versioning, lineage criteria |
+
+---
+
+## Component Interactions
+
+The MLOps plugin scans the workspace for MLflow artifacts (mlruns/, MLproject, MLmodel), DVC artifacts (.dvc/, dvc.yaml, dvc.lock), and Python source files for MLflow API calls. It optionally invokes `dvc status` if DVC CLI is available. All checks are independent — MLflow analysis does not depend on DVC detection. Results are consolidated into a single AuditResult with categorized evidence per tool.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| MLflow detection results | MLOps plugin (memory) | Scoring Engine |
+| DVC initialization results | MLOps plugin (memory) | Scoring Engine |
+| Pipeline reproducibility | DVC CLI / MLOps plugin | Scoring Engine |
+| Dataset tracking files | MLOps plugin (memory) | Scoring Engine, Report Generator |
+| Experiment tracking API usage | MLOps plugin (memory) | Scoring Engine |

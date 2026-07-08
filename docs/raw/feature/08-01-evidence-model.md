@@ -76,7 +76,7 @@ evidence:
     severity: pass
 
   - type: file
-    description: "ARCHITECTURE.md exists"
+    description: "design-overview.md exists"
     value: null
     severity: fail
 
@@ -172,6 +172,36 @@ reports/{team_name}/
     mlops.json
 ```
 
-## Summary
+---
+
+## Functional Requirements
+
+| ID | Requirement |
+|----|-------------|
+| FR-EV-01 | Every audit rule that deducts points must produce at least one evidence item |
+| FR-EV-02 | Passing rules must produce evidence confirming the check ran |
+| FR-EV-03 | Evidence must be immutable once generated |
+| FR-EV-04 | File evidence paths must be relative to workspace root |
+| FR-EV-05 | Command evidence must capture stdout, stderr, exit code |
+| FR-EV-06 | Metric evidence must include value, optional unit, and optional threshold |
+| FR-EV-07 | Evidence must be serializable to JSON for long-term storage |
+| FR-EV-08 | Evidence must include timestamp, source plugin, and severity |
+
+---
+
+## Acceptance Criteria
+
+| Criterion | Verification |
+|-----------|-------------|
+| AC-EV-01 | Given a passing audit rule, evidence with severity "pass" is created |
+| AC-EV-02 | Given a failing audit rule, evidence with severity "fail" is created |
+| AC-EV-03 | Given an audit result, all evidence items are immutable after generation |
+| AC-EV-04 | Given a JSON-serialized evidence set, re-deserialization produces identical data |
+| AC-EV-05 | Given a command evidence item, stdout, stderr, and exit code are captured correctly |
+| AC-EV-06 | Given a missing file, evidence contains a relative path to the expected location |
+
+---
+
+## Design Summary
 
 The evidence model makes Heimdall transparent. Every score is traceable to specific, inspectable artifacts. A repository owner can see exactly what was checked, what passed, what failed, and where to look for fixes.

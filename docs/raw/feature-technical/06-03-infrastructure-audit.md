@@ -81,3 +81,32 @@ Evidence is written to `evidence/infrastructure.json`.
 | `re` | Dockerfile directive extraction |
 
 **Online mode:** Base image pullability is checked via registry API. Offline mode skips this check and assumes pullable.
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Infrastructure plugin** | Executes audit rules for Docker, Compose, GPU, resource config |
+| **Discovery** | Provides docker, docker_compose, cuda capability flags |
+| **Workspace** | Provides file tree for existence checks and YAML parsing |
+| **Scoring Engine** | Applies configured weights to plugin results |
+
+---
+
+## Component Interactions
+
+The Infrastructure plugin reads workspace files (Dockerfile, compose files, scripts) and parses their content. It consults Discovery for capability flags to determine which checks are applicable. The plugin runs independently — a parser error in Dockerfile does not prevent Compose validation. Results are returned as a single AuditResult.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Dockerfile parse result | Infrastructure plugin (memory) | Scoring Engine |
+| Compose file validity | Infrastructure plugin (memory) | Scoring Engine |
+| GPU / CUDA declarations | Infrastructure plugin (memory) | Scoring Engine |
+| Offline execution capability | Infrastructure plugin (memory) | Scoring Engine, Report Generator |
+| Base image tag audit | Infrastructure plugin (memory) | Report Generator (recommendations) |

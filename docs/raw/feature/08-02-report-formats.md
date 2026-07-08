@@ -63,7 +63,7 @@ Content:
   → Reduce batch size or enable memory growth
 
 ## Recommendations
-1. Add ARCHITECTURE.md (documentation)
+1. Add project overview doc (documentation)
 2. Fix 3 broken links in README (documentation)
 3. Reduce batch size to fit GPU memory (infrastructure)
 ```
@@ -205,6 +205,35 @@ Each generator receives the full `ReportContext` which includes:
 
 No generator touches the audit, scoring, or statistical engines.
 
-## Summary
+---
+
+## Functional Requirements
+
+| ID | Requirement |
+|----|-------------|
+| FR-RF-01 | Every report format must answer all five audit questions |
+| FR-RF-02 | Markdown reports must be readable in a terminal and as PR comments |
+| FR-RF-03 | HTML reports must be standalone (embedded CSS, no external dependencies) |
+| FR-RF-04 | JSON reports must be machine-parseable and follow a documented schema |
+| FR-RF-05 | CSV reports must support multi-team aggregation via competition_scores.csv |
+| FR-RF-06 | All formats must include per-pillar scores, evidence, and recommendations |
+| FR-RF-07 | Reports must include a timestamp and platform version for audit trail |
+
+---
+
+## Acceptance Criteria
+
+| Criterion | Verification |
+|-----------|-------------|
+| AC-RF-01 | Given an audit result, a Markdown report is produced without errors |
+| AC-RF-02 | Given an audit result, a JSON report round-trips through deserialization correctly |
+| AC-RF-03 | Given a competition with 3 teams, the CSV aggregate correctly lists all teams and scores |
+| AC-RF-04 | Given an HTML report, it renders correctly in a browser without network access |
+| AC-RF-05 | Given any report, all five audit questions are answered in its content |
+| AC-RF-06 | Given a report with recommendations, each recommendation references a specific evidence item |
+
+---
+
+## Design Summary
 
 Format diversity ensures Heimdall fits any workflow. Humans read HTML and Markdown. Machines consume JSON and CSV. The five-question contract guarantees every format is complete.

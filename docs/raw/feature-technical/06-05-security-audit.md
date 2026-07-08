@@ -77,3 +77,33 @@ Evidence is written to `evidence/security.json`.
 | `json` | Bandit output parsing |
 
 **Online mode requires network.** Offline mode runs all checks except dependency vulnerability scanning.
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Security plugin** | Executes all security audit rules |
+| **Discovery** | Provides language capabilities to filter scanner selection |
+| **Workspace** | Provides file tree for secret scanning, Bandit, and code analysis |
+| **Scoring Engine** | Applies configured weights and penalty rules |
+
+---
+
+## Component Interactions
+
+The Security plugin scans workspace files for secrets patterns, invokes Bandit on Python files, parses lock files for dependency vulnerabilities (online mode), and checks for unsafe deserialization calls. Each check is independent — a Bandit failure does not block secrets scanning. Results are aggregated into a single AuditResult with categorized evidence.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Secret findings | Security plugin (memory) | Scoring Engine, Report Generator |
+| Bandit findings | Security plugin (memory) | Scoring Engine |
+| Dependency vulnerabilities | Security plugin (memory) | Scoring Engine (online only) |
+| License issues | Security plugin (memory) | Scoring Engine |
+| Unsafe deserialization sites | Security plugin (memory) | Scoring Engine, Report Generator |
+| Mode flag (online/offline) | Execution context | Security plugin, Report Generator |

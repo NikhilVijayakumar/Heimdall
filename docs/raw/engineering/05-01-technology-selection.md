@@ -1,5 +1,17 @@
 # Technology Selection
 
+## Title
+
+Technology Selection — Heimdall TAP
+
+---
+
+## System Overview
+
+Heimdall is built on Python 3.12+ with a plugin-based audit pipeline, Pydantic-validated data models, YAML configuration, and deterministic dependency management via uv. Technology choices prioritize offline-first operation, cross-platform compatibility, and ecosystem depth for engineering analysis.
+
+---
+
 ## Purpose
 
 Document every technology choice in the Heimdall TAP stack, including selection rationale, known constraints, and how each tool supports the core goals of offline-first, reproducible engineering audits.
@@ -156,6 +168,52 @@ Document every technology choice in the Heimdall TAP stack, including selection 
 - `rich` rendering does not capture to file natively; structured data is always preserved separately for non-interactive output.
 - `jinja2` templates must be bundled with the installed package; included in `package_data` or as package resources.
 - Complex HTML reports may require embedded CSS/images; kept self-contained via inline styles and base64-encoded assets.
+
+---
+
+---
+
+## Engineering Principles
+
+Heimdall follows five engineering principles that guide all technology and architecture decisions:
+
+1. **Offline-first** — All core functionality must work without network access. Network-dependent features are opt-in enhancements.
+2. **Deterministic by default** — Identical inputs must produce identical outputs. No randomness, no temporal variance in scoring.
+3. **Isolation over integration** — Plugins, scoring, and reporting are separate concerns with typed contracts between them.
+4. **Configuration over code** — Weights, rules, thresholds, and bonuses are YAML configuration, not platform code.
+5. **Evidence-driven** — Every score references collected evidence. Nothing is scored without explanation.
+
+These principles are detailed in `docs/raw/philosophy/02-philosophy.md`.
+
+---
+
+## Build Standards
+
+Heimdall uses `ruff` for formatting and linting, `mypy` / `pyright` for strict type checking, and `setuptools` with `pyproject.toml` for builds. Dependencies are managed via `uv` with deterministic lockfiles. Version is derived from Git tags via `setuptools-scm`.
+
+Full build standards are documented in `docs/raw/engineering/05-02-build-standards.md`.
+
+---
+
+## Testing Standards
+
+Heimdall uses `pytest` as the sole test framework. Tests are categorized as unit, integration, or smoke. Target line coverage is 85%. All tests must run offline without network access or Docker. Fixture repositories are committed to the repository.
+
+Full testing standards are documented in `docs/raw/engineering/05-03-testing-standards.md`.
+
+---
+
+## Integration Contract
+
+| Interface | Provider | Consumer | Contract |
+|-----------|----------|----------|----------|
+| Plugin execution | Audit plugins | Audit pipeline | `execute(Workspace) -> AuditResult` |
+| Scoring | Scoring engine | Statistical engine | `AuditResult[] -> PillarScore[]` |
+| Statistics | Statistical engine | Report generator | `PillarScore[][] -> PillarStatistics[]` |
+| Reporting | Report generator | CLI / filesystem | `ReportContext -> Report` |
+| Repository source | Adapters | Workspace | `prepare() -> Workspace` |
+
+All contracts use Pydantic-validated models for cross-component communication.
 
 ---
 

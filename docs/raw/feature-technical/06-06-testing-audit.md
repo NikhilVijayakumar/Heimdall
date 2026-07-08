@@ -87,3 +87,33 @@ Evidence is written to `evidence/testing.json`.
 | `pytest-json` or `pytest-junit` | Structured result output |
 
 **Isolation:** Tests run inside the workspace environment. No network access unless explicitly configured. A timeout of 300 seconds is enforced per test execution.
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Testing plugin** | Discovers test framework, runs tests, measures coverage |
+| **Discovery** | Provides pytest, coverage capability flags |
+| **Workspace** | Provides repository for test execution |
+| **Coverage tool** | Measures line and branch coverage during test run |
+| **Scoring Engine** | Applies weights for pass rate, coverage, test classification |
+
+---
+
+## Component Interactions
+
+The Testing plugin first detects the test framework via Discovery capabilities. It then runs the test suite (pytest), collects JUnit-style results, and optionally runs coverage measurement. The plugin classifies tests as unit, integration, or smoke based on directory structure or markers. Results — including pass/fail counts, coverage percentages, and test classification — are returned as a single AuditResult.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Test framework detection | Testing plugin (memory) | Report Generator |
+| Test execution results | Testing plugin (memory) | Scoring Engine |
+| Coverage percentages | Coverage tool / Testing plugin | Scoring Engine |
+| Test classification counts | Testing plugin (memory) | Scoring Engine, Report Generator |
+| Slowest test identification | Testing plugin (memory) | Report Generator (recommendations) |

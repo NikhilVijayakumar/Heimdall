@@ -123,7 +123,39 @@ bonus:
 
 All values configurable per competition.
 
-## Summary
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Statistical Engine** | Computes relative bonuses from robust Z-scores |
+| **Scoring Engine** | Provides absolute scores that bonuses modify |
+| **Bonus configuration** | YAML-defined max_magnitude, scaling_factor, min_teams |
+| **Ranking** (optional) | Combines adjusted scores into competition ranking |
+| **Report Generator** | Includes adjusted scores and bonus breakdown in output |
+
+---
+
+## Component Interactions
+
+The Statistical Engine computes bonuses per pillar per team using the tanh formula. The Scoring Engine multiplies absolute scores by `(1 + bonus)` to produce adjusted scores. The Ranking module (competition mode only) sums adjusted scores and normalizes to a 20-point technical score. The Report Generator formats adjusted scores alongside original absolute scores for transparency.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Robust Z-scores | Statistical Engine | Bonus computation |
+| Per-pillar bonuses | Statistical Engine (memory) | Report Generator, Ranking |
+| Adjusted pillar scores | Scoring Engine (computed) | Report Generator, Ranking |
+| Final technical score | Ranking (computed) | Report Generator |
+| Bonus configuration | Configuration loader | Statistical Engine |
+
+---
+
+## Design Summary
 
 Relative bonus is the final step before report generation. It produces the competition score while keeping the audit trail clean:
 

@@ -134,7 +134,37 @@ class PillarResult(BaseModel):
     plugin_version: str
 ```
 
-## Summary
+---
+
+## Participating Components
+
+| Component | Role in Absolute Scoring |
+|-----------|--------------------------|
+| **Audit Pipeline** | Executes plugins, produces `AuditResult[]` with evidence |
+| **Scoring Engine** | Computes absolute pillar scores from audit results |
+| **Rules configuration** | YAML-defined weights and conditions per pillar |
+| **Report Generator** | Consumes pillar scores for output formatting |
+
+---
+
+## Component Interactions
+
+The Scoring Engine receives `AuditResult[]` from the Audit Pipeline after all plugins complete. It applies configured rules and weights to compute absolute pillar scores. The engine is a pure function — it never re-runs audits, never queries plugins, and never accesses the workspace. The Report Generator receives the computed scores as structured data.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| `AuditResult[]` | Audit Pipeline | Scoring Engine |
+| Pillar weights config | Configuration loader | Scoring Engine |
+| `PillarScore[]` | Scoring Engine | Statistical Engine, Report Generator |
+| Score contributions | Scoring Engine (memory) | Report Generator (per-rule breakdown) |
+
+---
+
+## Design Summary
 
 Absolute scoring answers: *"How good is this repository against a fixed engineering standard?"*
 

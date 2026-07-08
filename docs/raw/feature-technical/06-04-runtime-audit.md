@@ -85,3 +85,33 @@ Evidence is written to `evidence/runtime.json`.
 **Safety:** The runtime audit executes inside a sandbox (Docker) with `--network=none`, `--memory=limit`, `--cpus=N`, and a hard kill timeout of `max_runtime_seconds × 1.5`.
 
 **Offline mode:** No effect — runtime does not require network.
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Runtime plugin** | Executes timed measurements against entry point |
+| **Discovery** | Provides `has_entry_point` capability flag |
+| **Docker sandbox** | Provides isolated execution environment with resource limits |
+| **Workspace** | Provides repository for execution inside sandbox |
+| **Scoring Engine** | Applies configured thresholds to runtime measurements |
+
+---
+
+## Component Interactions
+
+The Runtime plugin first resolves the entry point from configuration or Discovery metadata. It then invokes the entry point inside a Docker sandbox (or subprocess with resource limits), collects timing and resource measurements, and returns structured evidence. The sandbox is created per-audit-run and destroyed after measurements complete.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Cold start duration | Runtime plugin (memory) | Scoring Engine |
+| Inference latency samples | Runtime plugin (memory) | Scoring Engine (percentiles) |
+| Peak memory / CPU / GPU | Runtime plugin (memory) | Scoring Engine |
+| Timeout compliance | Runtime plugin (memory) | Scoring Engine (pass/fail) |
+| Sandbox logs | Runtime plugin (ephemeral) | Evidence archive |

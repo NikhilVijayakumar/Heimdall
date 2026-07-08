@@ -83,3 +83,37 @@ Evidence is written to `evidence/engineering.json`.
 | `os` / `pathlib` | File traversal and exclusion filtering |
 
 **Offline mode:** All tools run fully offline. No network is required.
+
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Engineering plugin** | Runs static analysis tools and computes code quality metrics |
+| **Discovery** | Provides python capability flag for Python-specific tools |
+| **Workspace** | Provides source files for analysis |
+| **radon** | Cyclomatic complexity and maintainability index |
+| **vulture** | Dead code detection (Python) |
+| **lizard** | Multi-language complexity analysis |
+| **pylint / ruff** | Lint compliance scoring |
+| **Scoring Engine** | Applies metric thresholds and computes pillar score |
+
+---
+
+## Component Interactions
+
+The Engineering plugin invokes multiple static analysis tools (radon, vulture, lizard, pylint/ruff) against the workspace source files. Each tool runs independently and produces structured output that the plugin parses and aggregates. Tools are selected based on Discovery capabilities (e.g., Python tools only if Python detected). Results are consolidated into a single AuditResult with per-metric evidence.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| Complexity by function | radon / Engineering plugin | Scoring Engine |
+| Maintainability index | radon / Engineering plugin | Scoring Engine |
+| Dead code findings | vulture / Engineering plugin | Scoring Engine, Report Generator |
+| Duplicated lines | Dedup tool / Engineering plugin | Scoring Engine |
+| Type hint ratio | AST parse / Engineering plugin | Scoring Engine |
+| Lint score | pylint/ruff / Engineering plugin | Scoring Engine |

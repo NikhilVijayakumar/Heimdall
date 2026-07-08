@@ -6,6 +6,12 @@
 
 ---
 
+## Title
+
+Domain Model — Heimdall: Technical Audit Platform (TAP)
+
+---
+
 ## Purpose
 
 This document defines the core concepts, terminology, and lifecycle models that constitute the TAP domain. Understanding these terms is prerequisite to working with any part of the platform — configuration, plugin development, scoring, or reporting.
@@ -226,3 +232,65 @@ Report {
 ```
 
 The final output of a TAP evaluation. Contains all pillar scores, total scores, evidence summary, and optional ranking information. Can be serialized to Markdown, HTML, JSON, or CSV.
+
+---
+
+## System Overview
+
+TAP is a pipeline of independent stages: CLI → Repository Adapter → Workspace → Audit Pipeline → Scoring Engine → Statistical Engine → Report Generator → Ranking (optional). Each stage produces typed outputs consumed by the next. The pipeline is linear, single-responsibility, and observable.
+
+---
+
+## Component Model
+
+| Component | Input | Output | Pure? |
+|-----------|-------|--------|-------|
+| CLI | User args + YAML config | `AuditConfig` + `RepoSourceConfig[]` | No (I/O) |
+| RepositoryAdapter | Source URI + auth | `Workspace` | No (I/O) |
+| Workspace | Raw repo directory | Prepared repo + `RepositoryMetadata` | No (I/O) |
+| AuditPipeline | Workspace + plugins | `AuditResult[]` | No (I/O) |
+| ScoringEngine | `AuditResult[]` + weights | `PillarScore[]` | Yes |
+| StatisticalEngine | `PillarScore[]` (all repos) | `PillarStatistics[]` | Yes |
+| ReportGenerator | `ReportContext` | Report files | No (I/O) |
+
+Pure components have no side effects and are deterministically testable. I/O components are testable with fixture repositories.
+
+---
+
+## Communication
+
+All inter-component communication uses Pydantic-validated data models. No component shares memory, state, or database connections. The CLI orchestrates the sequence:
+
+1. `config.load()` → `AuditConfig`
+2. `adapter.prepare(source)` → `Workspace`
+3. `pipeline.run(workspace)` → `AuditResult[]`
+4. `scoring.compute(results)` → `PillarScore[]`
+5. `statistics.compute(all_scores)` → `PillarStatistics[]`
+6. `reports.generate(context)` → file output
+
+Each step is synchronous and blocking. The pipeline does not proceed until the current step completes.
+
+---
+
+## Data Flow
+
+```
+Raw Repository ──► Workspace ──► AuditResult[] ──► PillarScore[] ──► Report
+     ▲                  │               │                │
+     │                  ▼               ▼                ▼
+ Source           Metadata          Evidence         Statistics
+(Git/ZIP/Folder)  (capabilities)   (files/metrics)   (MAD/Z-score/bonus)
+```
+
+Data flows forward only. No stage writes to a previous stage's data. Evidence created during audit is immutable for the remainder of the pipeline.
+
+---
+
+## Security
+
+- Audit plugins are read-only: they inspect the workspace but never modify it
+- Runtime audits execute in isolated Docker sandboxes with disabled networking, memory limits, CPU quotas, and hard timeouts
+- Configuration files are validated through Pydantic strict mode — type confusion attacks are blocked at load time
+- Workspace directories use system temporary directories with restricted permissions
+- Git credentials (if supplied) are held in memory only, never persisted to disk
+- Plugin discovery scans only registered entry points or explicit registrations — no dynamic loading from untrusted paths

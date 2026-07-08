@@ -126,7 +126,37 @@ class PillarStatistics(BaseModel):
     spread_detected: bool  # False when MAD ≈ 0
 ```
 
-## Summary
+---
+
+## Participating Components
+
+| Component | Role |
+|-----------|------|
+| **Statistical Engine** | Computes per-pillar distributions, Z-scores, and bonuses |
+| **Scoring Engine** | Provides absolute pillar scores for all repositories |
+| **Competition configuration** | Provides bonus parameters (max magnitude, scaling factor, min teams) |
+| **Report Generator** | Consumes statistics for report enrichment |
+
+---
+
+## Component Interactions
+
+The Statistical Engine collects all `PillarScore` objects from the Scoring Engine across every repository. It processes each pillar independently: computes median, MAD, robust Z-score, then bonus. The engine runs only after all repositories have been scored. It produces per-pillar statistics that the Report Generator includes in team and aggregate reports.
+
+---
+
+## Data Ownership
+
+| Data | Owner | Consumer |
+|------|-------|----------|
+| `PillarScore[]` (all repos) | Scoring Engine | Statistical Engine |
+| Per-pillar median, MAD, Z-scores | Statistical Engine (memory) | Report Generator |
+| Relative bonuses | Statistical Engine (memory) | Report Generator, Ranking |
+| Too-few-teams flag | Statistical Engine | Report Generator (disclaimer) |
+
+---
+
+## Design Summary
 
 Per-pillar statistics give each team a Robust Z-score per pillar. These become the input to the relative bonus calculation.
 

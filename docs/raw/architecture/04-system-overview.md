@@ -6,6 +6,18 @@
 
 ---
 
+## Title
+
+System Overview — Heimdall: Technical Audit Platform (TAP)
+
+---
+
+## System Overview
+
+Heimdall TAP is an automated engineering audit platform built as a linear pipeline: CLI → Repository Adapter → Workspace → Audit Pipeline → Scoring Engine → Statistical Engine → Report Generator. Each stage has a single responsibility and communicates through typed data contracts. The pipeline is deterministic, offline-first, and extensible via plugins.
+
+---
+
 ## Purpose
 
 This document provides a high-level architectural overview of TAP. It describes how components interact, how data flows through the system, and the key design decisions that shape the architecture.
@@ -214,3 +226,69 @@ This guarantees identical evaluation regardless of submission format.
 ### Offline-First Design
 
 Core audits never require network access. Dependency vulnerability scanning and other enhanced checks distinguish between offline-only and enhanced-online modes. The platform remains fully functional in air-gapped environments.
+
+---
+
+## Component Model
+
+| Component | Responsibility | Boundaries |
+|-----------|---------------|------------|
+| **CLI** | Entry point, argument parsing, command routing | No business logic; delegates to subsystems |
+| **Repository Adapter** | Acquire repository from source, normalize to workspace | Never audits or scores; produces only prepared workspace |
+| **Workspace** | Language detection, dependency validation, metadata | Single repository, isolated directory, ephemeral |
+| **Audit Pipeline** | Orchestrate plugin execution against workspace | Never interprets results; collects AuditResult only |
+| **Scoring Engine** | Compute absolute pillar scores from audit results | Pure function; no I/O, no state, no plugin access |
+| **Statistical Engine** | Cross-repository relative bonus computation | Runs after all scores; per-pillar independent |
+| **Report Generator** | Produce output in requested formats | Receives scores and evidence; never re-audits |
+
+---
+
+## Communication
+
+Components communicate through typed data contracts, never through shared state or direct method calls:
+
+| Caller | Callee | Data Contract |
+|--------|--------|---------------|
+| CLI | Repository Adapter | `RepositorySourceConfig` → `Workspace` |
+| CLI | Audit Pipeline | `Workspace` + plugin list → `AuditResult[]` |
+| Audit Pipeline | Plugins | `Workspace` → `AuditResult` (per plugin) |
+| CLI | Scoring Engine | `AuditResult[]` + config → `PillarScore[]` |
+| CLI | Statistical Engine | `PillarScore[]` (all repos) → `PillarBonus[]` |
+| CLI | Report Generator | `ReportContext` → `Report` |
+
+No component calls another component's methods directly. The CLI orchestrates the pipeline in sequence.
+
+---
+
+## Data Flow
+
+Data flows linearly through the pipeline. Each stage consumes the previous stage's output and produces input for the next:
+
+```
+CLI args + YAML config → SourceMetadata + AuditConfig
+    ↓
+Workspace (prepared repo with metadata)
+    ↓
+AuditResult[] (one per plugin, each with evidence list)
+    ↓
+PillarScore[] (absolute scores per pillar)
+    ↓
+PillarStatistics[] (cross-repository statistics, optional)
+    ↓
+Report (MD / HTML / JSON / CSV)
+```
+
+Data is immutable after each stage. Once a plugin produces an `AuditResult`, that result is never modified. The scoring engine reads but never writes audit data.
+
+---
+
+## Security
+
+| Concern | Mitigation |
+|---------|------------|
+| Arbitrary code execution | All runtime audits execute in Docker sandbox with `--network=none`, resource limits, and hard kill timeout |
+| Sensitive repository data | Workspaces are ephemeral; cleaned up after audit completes |
+| Configuration injection | All YAML config validated through Pydantic strict mode before loading |
+| Plugin isolation | Plugins run in same process but with isolated state; future versions may use subprocess isolation |
+| Network access | Disabled by default in sandbox; opt-in only for dependency vulnerability scanning |
+| Host system protection | CPU/memory limits enforced via Docker or `resource` module; timeouts on all subprocess calls |

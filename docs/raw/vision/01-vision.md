@@ -2,7 +2,19 @@
 
 > **Document ID:** TAP-VISION-001  
 > **Status:** Approved  
-> **Version:** 1.0  
+> **Version:** 1.0 
+
+---
+
+## Title
+
+Heimdall — Technical Audit Platform (TAP)
+
+---
+
+## System Overview
+
+Heimdall TAP is a deterministic engineering audit platform. It ingests repositories (Git, ZIP, folder), audits them across seven independent engineering pillars via isolated plugins, collects structured evidence, produces absolute scores using objective criteria, applies statistical relative scoring via robust Z-score, and generates transparent multi-format reports. The system is offline-first, configurable, and extensible.
 
 ---
 
@@ -14,7 +26,7 @@ TAP transforms engineering evaluation from a subjective human judgment into a me
 
 ---
 
-## Vision Statement
+## Vision
 
 > An automated engineering sentinel that stands guard over software repositories — continuously inspecting engineering quality, validating compliance, collecting evidence, and ensuring every submission satisfies the technical standards required for trustworthy software delivery.
 

@@ -12,8 +12,11 @@ domain = [
     "vision",
     "philosophy",
     "architecture",
+    "design",
+    "prototype",
     "feature",
     "feature-technical",
+    "feature-design",
     "engineering",
     "external-context",
 ]
