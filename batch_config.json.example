@@ -1,0 +1,9 @@
+{
+  "profile": "default",
+  "output_dir": "./reports",
+  "repositories": [
+    "https://github.com/user/repository-one.git",
+    "https://github.com/user/repository-two.git",
+    "/local/path/to/repository-three"
+  ]
+}

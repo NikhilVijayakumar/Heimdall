@@ -13,6 +13,9 @@ from heimdall.scoring.ranking import RankingEngine
 from heimdall.reporting.generator import ReportGenerator
 from heimdall.evidence.store import EvidenceStore
 
+from dotenv import load_dotenv
+load_dotenv()
+
 app = typer.Typer(help="Heimdall - The AI-driven repository audit system.")
 
 def _run_audit(
