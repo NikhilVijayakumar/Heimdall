@@ -101,6 +101,49 @@ def compete(
     _run_audit(sources, profile, AuditMode.competition, output)
 
 
+@app.command("batch")
+def batch() -> None:
+    """
+    Run audits iteratively based on a JSON configuration file.
+    The path to the JSON file must be provided via the HEIMDALL_BATCH_CONFIG environment variable.
+    """
+    import json
+    
+    config_path = os.getenv("HEIMDALL_BATCH_CONFIG")
+    if not config_path:
+        typer.secho("Error: HEIMDALL_BATCH_CONFIG environment variable is not set.", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+        
+    path = Path(config_path)
+    if not path.exists():
+        typer.secho(f"Error: Config file not found at {path}", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+        
+    try:
+        with open(path, "r") as f:
+            batch_config = json.load(f)
+    except json.JSONDecodeError as e:
+        typer.secho(f"Error parsing JSON: {e}", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+        
+    repositories = batch_config.get("repositories", [])
+    output_dir = batch_config.get("output_dir", "./output")
+    profile = batch_config.get("profile", "default")
+    
+    if not repositories:
+        typer.secho("No repositories found in the configuration JSON.", fg=typer.colors.YELLOW)
+        return
+        
+    out_path = Path(output_dir)
+    
+    for i, repo in enumerate(repositories, 1):
+        typer.secho(f"\n[{i}/{len(repositories)}] Starting audit for: {repo}", fg=typer.colors.CYAN, bold=True)
+        try:
+            _run_audit([repo], profile, AuditMode.single, out_path)
+        except Exception as e:
+            typer.secho(f"Failed to audit {repo}: {e}", fg=typer.colors.RED)
+
+
 @app.command("list-plugins")
 def list_plugins() -> None:
     """List all available plugins in the registry."""
