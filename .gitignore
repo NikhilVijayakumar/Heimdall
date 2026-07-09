@@ -230,3 +230,13 @@ __marimo__/
 /.samgraha/registry.db
 /.samgraha/registry.db-shm
 /.samgraha/registry.db-wal
+/docs/raw/plan.md
+
+# Heimdall project
+output/
+reports/
+wandb/
+mlruns/
+*.tar.gz
+*.zip
+!tests/fixtures/*.zip

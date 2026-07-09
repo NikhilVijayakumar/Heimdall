@@ -28,6 +28,9 @@ patterns = [
     "**/target/**",
     "**/.git/**",
     "**/audit-standards/**",
+    "**/plan.md",
+    "**/documentplan.md",
+    "Idea.md",
 ]
 
 [repository.implementation]

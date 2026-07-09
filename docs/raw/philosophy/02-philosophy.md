@@ -51,6 +51,23 @@ Each engineering concern lives in its own plugin. Plugins execute independently 
 
 Weights, rules, thresholds, and bonuses are configuration, not code. Organizations configure evaluation rules while reusing the same audit engine. Competitions become configurations; engineering audits become reusable plugins.
 
+### Deferred Architecture
+
+Heimdall intentionally favors architectural simplicity over speculative extensibility. Features are introduced only when they solve demonstrated engineering problems. The platform avoids premature abstraction in areas where concrete usage patterns have not yet emerged.
+
+Examples of deliberately deferred capabilities:
+
+| Capability | Why Deferred | Trigger for Reconsideration |
+|------------|-------------|----------------------------|
+| Event-driven communication | Synchronous pipeline is simpler, debuggable, and sufficient for single-machine execution | Distributed execution across multiple hosts |
+| Persistent database | Session JSON serialization achieves history and replay with zero dependencies | Multi-user web UI or long-running server mode |
+| Cross-run caching | Premature optimization; no usage data to inform cache design | Repeated CI runs on identical repositories |
+| Distributed execution | Single-machine pipeline is adequate for competition-scale workloads | Repository count exceeds 100 per run or audit duration exceeds platform limits |
+| Repository indexing | Full-text search across repositories is not required for per-repo audit scoring | Large-scale repository browsing or trend analysis features |
+| Real-time streaming | CLI progress display is sufficient; real-time results add protocol complexity | WebSocket-based dashboard or live competition display |
+
+These capabilities remain part of the long-term roadmap but are intentionally excluded from the MVP architecture. Deferring them keeps the core platform lean, testable, and focused on its primary mission: deterministic engineering audit.
+
 ---
 
 ## Values
