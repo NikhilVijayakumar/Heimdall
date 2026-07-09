@@ -1,0 +1,9 @@
+name: default
+display_name: Default Audit Profile
+version: 0.1.0
+description: Baseline configuration for a single repository audit.
+bonus_cap: 0.0
+ranking_normalization: 0.0
+output_formats:
+  - markdown
+  - json

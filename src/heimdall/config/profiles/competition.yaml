@@ -1,0 +1,10 @@
+name: competition
+display_name: Competitive Audit Profile
+version: 0.1.0
+description: Profile for benchmarking and grading multiple repositories.
+extends: default
+bonus_cap: 0.2
+ranking_normalization: 20.0
+output_formats:
+  - markdown
+  - json
