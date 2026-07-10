@@ -346,28 +346,20 @@ def _run_audit(
         # 8. Complete session first so Duration is accurate in the report
         orchestrator.complete(session)
 
-        # 9. Reporting
+        # 9. Reporting — generate final + per-team individual reports
         ReportGenerator.generate_all(session)
 
-        # Print output
+        # Print leaderboard table and final report to console
         ReportGenerator.print_leaderboard(session)
         markdown_report = session.reports.get("markdown", "")
         typer.echo(markdown_report)
 
-        # Save reports
+        # Save reports: per-team individual + final_report.md + json + csv
         if output_dir:
-            output_dir.mkdir(parents=True, exist_ok=True)
-            for fmt, ext in [
-                ("markdown", "md"),
-                ("json", "json"),
-                ("html", "html"),
-                ("csv", "csv"),
-            ]:
-                content = session.reports.get(fmt)
-                if content:
-                    path = output_dir / f"{session.session_id}.{ext}"
-                    path.write_text(cast(str, content))
-            typer.echo(f"\nReports saved to {output_dir}")
+            saved_paths = ReportGenerator.save_all_reports(session, output_dir)
+            typer.secho(f"\nReports saved to {output_dir}:", fg=typer.colors.GREEN)
+            for p in saved_paths:
+                typer.echo(f"  {p.name}")
 
         return EXIT_PARTIAL_FAILURE if has_failures else EXIT_OK
 
