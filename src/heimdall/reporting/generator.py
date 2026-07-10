@@ -31,6 +31,7 @@ class ReportGenerator:
         lines.append(f"**Mode:** {session.mode.value}")
         lines.append(f"**Profile:** {session.profile}")
         lines.append(f"**Duration:** {session.duration_s:.2f}s")
+        lines.append(f"**Total Teams Evaluated:** {len(session.repositories)}")
         lines.append("")
         
         lines.append("## Leaderboard")
@@ -52,22 +53,22 @@ class ReportGenerator:
                         repo = repo_state.get("repository", {})
                         if isinstance(repo, dict):
                             repo_name = repo.get("source_uri", repo_id_str)
-                            # Maybe check metadata for name
+                            # Use team name if available
                             metadata = repo.get("metadata", {})
-                            if isinstance(metadata, dict) and "name" in metadata:
-                                repo_name = metadata["name"]
+                            if isinstance(metadata, dict):
+                                repo_name = metadata.get("team", metadata.get("name", repo_name))
                         else:
                             repo_name = getattr(repo, "source_uri", repo_id_str)
                             metadata = getattr(repo, "metadata", {})
-                            if isinstance(metadata, dict) and "name" in metadata:
-                                repo_name = metadata["name"]
+                            if isinstance(metadata, dict):
+                                repo_name = metadata.get("team", metadata.get("name", repo_name))
                     else:
                         repo = getattr(repo_state, "repository", None)
                         if repo:
                             repo_name = getattr(repo, "source_uri", repo_id_str)
                             metadata = getattr(repo, "metadata", {})
-                            if isinstance(metadata, dict) and "name" in metadata:
-                                repo_name = metadata["name"]
+                            if isinstance(metadata, dict):
+                                repo_name = metadata.get("team", metadata.get("name", repo_name))
                             
                 total_bonus = sum(rank.pillar_bonuses.values())
                 

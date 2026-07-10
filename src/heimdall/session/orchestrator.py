@@ -42,6 +42,7 @@ class SessionOrchestrator:
         repo = Repository(
             source_type=source.source_type,
             source_uri=source.source_uri,
+            metadata=dict(source.metadata),
             status=RepositoryStatus.pending,
         )
         state = RepositoryState(repository=repo)

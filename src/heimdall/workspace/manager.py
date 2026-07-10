@@ -54,7 +54,7 @@ class WorkspaceManager:
     @property
     def temp_dir(self) -> Path:
         if self._temp_dir is None:
-            td = tempfile.mkdtemp(prefix="heimdall_")
+            td = tempfile.mkdtemp(prefix="heimdall_", dir=self.cache_dir)
             self._temp_dir = Path(td)
             self._workspace.temp_dir = self._temp_dir
         return self._temp_dir

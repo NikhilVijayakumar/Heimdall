@@ -12,6 +12,7 @@ from heimdall.models.scoring import RankingResult
 class SourceSpec(BaseModel):
     source_type: SourceType
     source_uri: str
+    metadata: dict[str, str] = Field(default_factory=dict)
 
 
 class AuditConfig(BaseModel):
@@ -19,6 +20,7 @@ class AuditConfig(BaseModel):
     profile: str = "competition"
     mode: AuditMode = AuditMode.single
     output_dir: str = "./output"
+    cache_dir: str | None = None
 
 
 class AuditSession(BaseModel):

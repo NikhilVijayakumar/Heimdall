@@ -18,35 +18,33 @@ load_dotenv()
 
 app = typer.Typer(help="Heimdall - The AI-driven repository audit system.")
 
+def _get_source_type(s: str) -> SourceType:
+    if s.startswith("http://") or s.startswith("https://") or s.startswith("git@"):
+        return SourceType.git
+    if s.endswith(".zip"):
+        return SourceType.zip
+    return SourceType.folder
+
 def _run_audit(
-    sources: List[str], 
+    sources: List[SourceSpec], 
     profile_name: str, 
     mode: AuditMode,
-    output_dir: Path | None
+    output_dir: Path | None,
+    cache_dir: str | None = None
 ) -> None:
-    def _get_source_type(s: str) -> SourceType:
-        if s.startswith("http://") or s.startswith("https://") or s.startswith("git@"):
-            return SourceType.git
-        if s.endswith(".zip"):
-            return SourceType.zip
-        return SourceType.folder
-
-    source_specs = [
-        SourceSpec(source_type=_get_source_type(s), source_uri=s) for s in sources
-    ]
-    
     # Load profile
     profile = ProfileManager.get_profile(profile_name)
     
     config = AuditConfig(
-        sources=source_specs,
+        sources=sources,
         profile=profile.name,
         mode=mode,
-        output_dir=str(output_dir) if output_dir else "./output"
+        output_dir=str(output_dir) if output_dir else "./output",
+        cache_dir=cache_dir
     )
     
     orchestrator = SessionOrchestrator()
-    session = orchestrator.create(config, source_specs)
+    session = orchestrator.create(config, sources)
     
     # Initialize evidence stores
     for repo_id, repo_state in session.repositories.items():
@@ -98,7 +96,8 @@ def audit(
     output: Path = typer.Option(None, "--output", "-o", help="Directory to save reports")
 ) -> None:
     """Run an audit on a single repository."""
-    _run_audit([source], profile, AuditMode.single, output)
+    source_spec = SourceSpec(source_type=_get_source_type(source), source_uri=source)
+    _run_audit([source_spec], profile, AuditMode.single, output)
 
 
 @app.command("compete")
@@ -108,7 +107,8 @@ def compete(
     output: Path = typer.Option(None, "--output", "-o", help="Directory to save reports")
 ) -> None:
     """Run a competitive audit on multiple repositories."""
-    _run_audit(sources, profile, AuditMode.competition, output)
+    source_specs = [SourceSpec(source_type=_get_source_type(s), source_uri=s) for s in sources]
+    _run_audit(source_specs, profile, AuditMode.competition, output)
 
 
 @app.command("batch")
@@ -139,19 +139,43 @@ def batch() -> None:
     repositories = batch_config.get("repositories", [])
     output_dir = batch_config.get("output_dir", "./output")
     profile = batch_config.get("profile", "default")
+    cache_dir = batch_config.get("cache_dir", None)
     
     if not repositories:
         typer.secho("No repositories found in the configuration JSON.", fg=typer.colors.YELLOW)
         return
         
     out_path = Path(output_dir)
-    
-    for i, repo in enumerate(repositories, 1):
-        typer.secho(f"\n[{i}/{len(repositories)}] Starting audit for: {repo}", fg=typer.colors.CYAN, bold=True)
-        try:
-            _run_audit([repo], profile, AuditMode.single, out_path)
-        except Exception as e:
-            typer.secho(f"Failed to audit {repo}: {e}", fg=typer.colors.RED)
+    source_specs = []
+
+    for repo in repositories:
+        if isinstance(repo, str):
+            source_specs.append(SourceSpec(source_type=_get_source_type(repo), source_uri=repo))
+        elif isinstance(repo, dict):
+            uri = repo.get("uri") or repo.get("url") or repo.get("git_repo")
+            if not uri:
+                typer.secho(f"Skipping malformed repository entry: {repo}", fg=typer.colors.YELLOW)
+                continue
+            
+            # Use all other keys as metadata
+            metadata = {k: str(v) for k, v in repo.items() if k not in ("uri", "url", "git_repo")}
+            source_specs.append(SourceSpec(
+                source_type=_get_source_type(uri),
+                source_uri=uri,
+                metadata=metadata
+            ))
+        else:
+            typer.secho(f"Skipping unknown repository type: {repo}", fg=typer.colors.YELLOW)
+
+    if not source_specs:
+        typer.secho("No valid repositories parsed.", fg=typer.colors.YELLOW)
+        return
+        
+    typer.secho(f"\nStarting batch audit for {len(source_specs)} repositories in competition mode...", fg=typer.colors.CYAN, bold=True)
+    try:
+        _run_audit(source_specs, profile, AuditMode.competition, out_path, cache_dir)
+    except Exception as e:
+        typer.secho(f"Batch audit failed: {e}", fg=typer.colors.RED)
 
 
 @app.command("list-plugins")
