@@ -24,8 +24,15 @@ def _run_audit(
     mode: AuditMode,
     output_dir: Path | None
 ) -> None:
+    def _get_source_type(s: str) -> SourceType:
+        if s.startswith("http://") or s.startswith("https://") or s.startswith("git@"):
+            return SourceType.git
+        if s.endswith(".zip"):
+            return SourceType.zip
+        return SourceType.folder
+
     source_specs = [
-        SourceSpec(source_type=SourceType.folder, source_uri=s) for s in sources
+        SourceSpec(source_type=_get_source_type(s), source_uri=s) for s in sources
     ]
     
     # Load profile
