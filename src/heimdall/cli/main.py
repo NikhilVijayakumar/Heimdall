@@ -306,11 +306,36 @@ def _run_audit(
             if progress:
                 progress.remove_task(task)
 
-        # 5. Scoring
-        rules_data = ProfileManager.get_rules()
-        rules = [ScoringRule.model_validate(r) for r in rules_data]
-        scoring_engine = ScoringEngine(rules=rules)
-        scoring_engine.score(session, profile)
+        # 5. Scoring — aggregate plugin absolute_scores directly into pillar_scores.
+        # Plugins already compute the absolute score (0-10) per pillar.
+        # The YAML rules-based ScoringEngine re-evaluates evidence presence which
+        # gives incorrect 100% when plugins write any log (even "not found" logs).
+        for _repo_id_str, repo_state in session.repositories.items():
+            if isinstance(repo_state, dict):
+                audit_results = repo_state.get("audit_results", {})
+            else:
+                audit_results = getattr(repo_state, "audit_results", {})
+
+            pillar_scores: dict[str, dict[str, object]] = {}
+            for plugin_name, result_data in audit_results.items():
+                if isinstance(result_data, dict):
+                    pillar = result_data.get("pillar", plugin_name)
+                    absolute = float(result_data.get("absolute_score", 0.0))
+                else:
+                    pillar = getattr(result_data, "pillar", plugin_name)
+                    absolute = float(getattr(result_data, "absolute_score", 0.0))
+
+                # Scale 0-10 plugin score to 0-100 for consistency with ranking math
+                pillar_scores[str(pillar)] = {
+                    "pillar": str(pillar),
+                    "absolute": round(absolute * 10.0, 2),   # 0-10 → 0-100
+                    "weight": profile.weights.get(str(pillar), 1.0),
+                }
+
+            if isinstance(repo_state, dict):
+                repo_state["pillar_scores"] = pillar_scores
+            else:
+                repo_state.pillar_scores = pillar_scores
 
         # 6. Statistics
         StatisticalEngine.compute_session_statistics(session)
