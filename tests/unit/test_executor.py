@@ -62,11 +62,7 @@ class TestGraphExecutor:
             return _make_result(plugin)
 
         graph = ExecutionGraph(
-            layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=True, nodes=["x", "y", "z"]
-                )
-            ]
+            layers=[ExecutionLayer(layer_number=0, parallel=True, nodes=["x", "y", "z"])]
         )
         executor = GraphExecutor(runner)
         results = executor.execute(graph)
@@ -81,11 +77,7 @@ class TestGraphExecutor:
             return _make_result(plugin)
 
         graph = ExecutionGraph(
-            layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=False, nodes=["broken", "good"]
-                )
-            ]
+            layers=[ExecutionLayer(layer_number=0, parallel=False, nodes=["broken", "good"])]
         )
         executor = GraphExecutor(runner)
         results = executor.execute(graph)
@@ -100,11 +92,7 @@ class TestGraphExecutor:
             return _make_result(plugin)
 
         graph = ExecutionGraph(
-            layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=True, nodes=["crasher", "survivor"]
-                )
-            ]
+            layers=[ExecutionLayer(layer_number=0, parallel=True, nodes=["crasher", "survivor"])]
         )
         executor = GraphExecutor(runner)
         results = executor.execute(graph)
@@ -118,11 +106,7 @@ class TestGraphExecutor:
             return _make_result(plugin)
 
         graph = ExecutionGraph(
-            layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=False, nodes=["slow"]
-                )
-            ]
+            layers=[ExecutionLayer(layer_number=0, parallel=False, nodes=["slow"])]
         )
         executor = GraphExecutor(runner, default_timeout=300)
         # Use a 1ms timeout to force immediate timeout
@@ -139,12 +123,8 @@ class TestGraphExecutor:
 
         graph = ExecutionGraph(
             layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=False, nodes=["first"]
-                ),
-                ExecutionLayer(
-                    layer_number=1, parallel=True, nodes=["second_a", "second_b"]
-                ),
+                ExecutionLayer(layer_number=0, parallel=False, nodes=["first"]),
+                ExecutionLayer(layer_number=1, parallel=True, nodes=["second_a", "second_b"]),
             ]
         )
         executor = GraphExecutor(runner)
@@ -159,11 +139,7 @@ class TestGraphExecutor:
             return _make_result(plugin, score=scores.get(plugin, 0.0))
 
         graph = ExecutionGraph(
-            layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=True, nodes=["p1", "p2"]
-                )
-            ]
+            layers=[ExecutionLayer(layer_number=0, parallel=True, nodes=["p1", "p2"])]
         )
         executor = GraphExecutor(runner)
         results = executor.execute(graph)
@@ -178,11 +154,7 @@ class TestGraphExecutor:
             return _make_result(plugin)
 
         graph = ExecutionGraph(
-            layers=[
-                ExecutionLayer(
-                    layer_number=0, parallel=False, nodes=["will_timeout"]
-                )
-            ]
+            layers=[ExecutionLayer(layer_number=0, parallel=False, nodes=["will_timeout"])]
         )
         executor = GraphExecutor(runner, default_timeout=1)
         results = executor.execute(graph)

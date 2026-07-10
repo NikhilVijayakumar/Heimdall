@@ -7,6 +7,7 @@ from heimdall.plugins.discovery import DiscoveryPlugin, DiscoveryScanner
 
 # ---- Fixture factories -------------------------------------------------------
 
+
 @pytest.fixture
 def empty_repo(tmp_path: Path) -> Path:
     return tmp_path / "empty"
@@ -87,6 +88,7 @@ def testing_repo(tmp_path: Path) -> Path:
 
 
 # ---- Scanner tests ----------------------------------------------------------
+
 
 class TestEmptyRepo:
     def test_empty_detects_nothing(self, empty_repo: Path) -> None:
@@ -197,6 +199,7 @@ class TestTesting:
 
 # ---- DiscoveryPlugin tests --------------------------------------------------
 
+
 class TestDiscoveryPlugin:
     def test_execute_returns_capability_map(self, python_repo: Path) -> None:
         plugin = DiscoveryPlugin(python_repo)
@@ -215,6 +218,7 @@ class TestDiscoveryPlugin:
 
 # ---- Edge case tests --------------------------------------------------------
 
+
 class TestEdgeCases:
     def test_nonexistent_directory(self, tmp_path: Path) -> None:
         scanner = DiscoveryScanner(tmp_path / "nonexistent")
@@ -227,6 +231,7 @@ class TestEdgeCases:
         for i in range(100):
             (d / f"file_{i}.txt").write_text("x" * 100)
         import time
+
         start = time.time()
         DiscoveryScanner(d).scan()
         elapsed = time.time() - start

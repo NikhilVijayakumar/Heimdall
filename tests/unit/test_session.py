@@ -21,7 +21,9 @@ class TestLogEntry:
             LogEntry(level="invalid", phase="test", message="x")
 
     def test_extra_field(self) -> None:
-        entry = LogEntry(level=LogLevel.error, phase="execute", message="fail", extra={"error": "timeout"})
+        entry = LogEntry(
+            level=LogLevel.error, phase="execute", message="fail", extra={"error": "timeout"}
+        )
         assert entry.extra == {"error": "timeout"}
 
 
@@ -101,14 +103,20 @@ class TestSessionOrchestrator:
     def test_start_repository_updates_metrics(self) -> None:
         orch = SessionOrchestrator()
         session = orch.create()
-        orch.start_repository(session, SourceSpec(source_type=SourceType.folder, source_uri="/tmp/a"))
-        orch.start_repository(session, SourceSpec(source_type=SourceType.folder, source_uri="/tmp/b"))
+        orch.start_repository(
+            session, SourceSpec(source_type=SourceType.folder, source_uri="/tmp/a")
+        )
+        orch.start_repository(
+            session, SourceSpec(source_type=SourceType.folder, source_uri="/tmp/b")
+        )
         assert session.metrics["repositories_total"] == 2
 
     def test_finalize_repository_validates_status(self) -> None:
         orch = SessionOrchestrator()
         session = orch.create()
-        orch.start_repository(session, SourceSpec(source_type=SourceType.folder, source_uri="/tmp/repo"))
+        orch.start_repository(
+            session, SourceSpec(source_type=SourceType.folder, source_uri="/tmp/repo")
+        )
         repo_id = next(iter(session.repositories))
         with pytest.raises(ValueError, match="expected completed"):
             orch.finalize_repository(session, repo_id)

@@ -18,6 +18,7 @@ from heimdall.sdk.subprocess_runner import SubprocessRunner
 
 # ---- BasePlugin tests -------------------------------------------------------
 
+
 class TestPlugin:
     def test_abstract_cannot_instantiate(self) -> None:
         with pytest.raises(TypeError):
@@ -25,9 +26,7 @@ class TestPlugin:
 
     def test_execute_abstract(self) -> None:
         class MissingExecute(BasePlugin):
-            metadata = PluginMetadata(
-                name="test", display_name="Test", pillar="test"
-            )
+            metadata = PluginMetadata(name="test", display_name="Test", pillar="test")
 
         with pytest.raises(TypeError):
             MissingExecute()  # type: ignore[abstract]
@@ -56,22 +55,14 @@ class TestPlugin:
                 self.order.append("execute")
                 if self.error_to_raise:
                     raise self.error_to_raise
-                return AuditResult(
-                    plugin="lifecycle", version="1.0", pillar="test"
-                )
+                return AuditResult(plugin="lifecycle", version="1.0", pillar="test")
 
-            def on_after_execute(
-                self, _session: AuditSession, _result: AuditResult
-            ) -> None:
+            def on_after_execute(self, _session: AuditSession, _result: AuditResult) -> None:
                 self.order.append("after")
 
-            def on_error(
-                self, _session: AuditSession, _error: Exception
-            ) -> AuditResult:
+            def on_error(self, _session: AuditSession, _error: Exception) -> AuditResult:
                 self.order.append("error")
-                return AuditResult(
-                    plugin="lifecycle", version="1.0", pillar="test"
-                )
+                return AuditResult(plugin="lifecycle", version="1.0", pillar="test")
 
             def on_cleanup(self, _session: AuditSession) -> None:
                 self.order.append("cleanup")
@@ -91,9 +82,7 @@ class TestPlugin:
 
     def test_validate_false_skips_execute(self) -> None:
         class SkippingPlugin(BasePlugin):
-            metadata = PluginMetadata(
-                name="skip", display_name="Skip", pillar="test"
-            )
+            metadata = PluginMetadata(name="skip", display_name="Skip", pillar="test")
             executed = False
 
             def on_validate(self, _session: AuditSession) -> bool:
@@ -101,9 +90,7 @@ class TestPlugin:
 
             def execute(self, _session: AuditSession) -> AuditResult:
                 self.executed = True
-                return AuditResult(
-                    plugin="skip", version="1.0", pillar="test"
-                )
+                return AuditResult(plugin="skip", version="1.0", pillar="test")
 
         plugin = SkippingPlugin()
         result = plugin.run_lifecycle(AuditSession())
@@ -112,20 +99,18 @@ class TestPlugin:
 
     def test_error_triggers_on_error(self) -> None:
         class BrokenPlugin(BasePlugin):
-            metadata = PluginMetadata(
-                name="broken", display_name="Broken", pillar="test"
-            )
+            metadata = PluginMetadata(name="broken", display_name="Broken", pillar="test")
             error_called = False
 
             def execute(self, _session: AuditSession) -> AuditResult:
                 raise RuntimeError("crash")
 
-            def on_error(
-                self, _session: AuditSession, _error: Exception
-            ) -> AuditResult:
+            def on_error(self, _session: AuditSession, _error: Exception) -> AuditResult:
                 self.error_called = True
                 return AuditResult(
-                    plugin="broken", version="1.0", pillar="test",
+                    plugin="broken",
+                    version="1.0",
+                    pillar="test",
                     absolute_score=0.0,
                 )
 
@@ -136,9 +121,7 @@ class TestPlugin:
 
     def test_cleanup_called_on_error(self) -> None:
         class CleanupPlugin(BasePlugin):
-            metadata = PluginMetadata(
-                name="clean", display_name="Clean", pillar="test"
-            )
+            metadata = PluginMetadata(name="clean", display_name="Clean", pillar="test")
             cleaned = False
 
             def execute(self, _session: AuditSession) -> AuditResult:
@@ -153,6 +136,7 @@ class TestPlugin:
 
 
 # ---- EvidenceBuilder tests --------------------------------------------------
+
 
 class TestEvidenceBuilder:
     def test_build_empty(self) -> None:
@@ -211,12 +195,7 @@ class TestEvidenceBuilder:
 
     def test_chaining(self) -> None:
         eb = EvidenceBuilder("test", "engineering")
-        ev = (
-            eb.finding("Issue 1")
-            .metric("Metric 1", value=1.0)
-            .log("Log 1")
-            .build()
-        )
+        ev = eb.finding("Issue 1").metric("Metric 1", value=1.0).log("Log 1").build()
         assert len(ev) == 3
 
     def test_auto_fields(self) -> None:
@@ -229,6 +208,7 @@ class TestEvidenceBuilder:
 
 
 # ---- FileScanner tests ------------------------------------------------------
+
 
 class TestFileScanner:
     def test_find(self, tmp_path: Path) -> None:
@@ -291,6 +271,7 @@ class TestFileScanner:
 
 
 # ---- SubprocessRunner tests -------------------------------------------------
+
 
 class TestSubprocessRunner:
     def test_run_success(self) -> None:
@@ -358,6 +339,7 @@ class TestSubprocessRunner:
 
 # ---- MetricsCollector tests -------------------------------------------------
 
+
 class TestMetricsCollector:
     def test_stop_without_start_raises(self) -> None:
         mc = MetricsCollector()
@@ -402,6 +384,7 @@ class TestMetricsCollector:
         # Verify no old records leaked
         assert "old" not in result.records
 
+
 class TestArtifactCollector:
     def test_collect(self, tmp_path: Path) -> None:
         src = tmp_path / "source.txt"
@@ -420,6 +403,4 @@ class TestArtifactCollector:
     def test_collect_nonexistent_raises(self, tmp_path: Path) -> None:
         collector = ArtifactCollector(tmp_path)
         with pytest.raises(FileNotFoundError):
-            collector.collect(
-                tmp_path / "missing.txt", "missing", ArtifactType.log
-            )
+            collector.collect(tmp_path / "missing.txt", "missing", ArtifactType.log)

@@ -71,72 +71,86 @@ class TestQuery:
 
     def test_by_type(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(type=EvidenceType.metric),
-            _ev(type=EvidenceType.finding),
-            _ev(type=EvidenceType.metric),
-        ])
+        store.add_batch(
+            [
+                _ev(type=EvidenceType.metric),
+                _ev(type=EvidenceType.finding),
+                _ev(type=EvidenceType.metric),
+            ]
+        )
         assert len(store.by_type(EvidenceType.metric)) == 2
         assert len(store.by_type(EvidenceType.finding)) == 1
         assert len(store.by_type(EvidenceType.error)) == 0
 
     def test_by_severity(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(severity=Severity.error),
-            _ev(severity=Severity.info),
-            _ev(severity=Severity.critical),
-        ])
+        store.add_batch(
+            [
+                _ev(severity=Severity.error),
+                _ev(severity=Severity.info),
+                _ev(severity=Severity.critical),
+            ]
+        )
         assert len(store.by_severity(Severity.error)) == 1
         assert len(store.by_severity(Severity.critical)) == 1
 
     def test_by_plugin(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(plugin="engineering"),
-            _ev(plugin="testing"),
-            _ev(plugin="engineering"),
-        ])
+        store.add_batch(
+            [
+                _ev(plugin="engineering"),
+                _ev(plugin="testing"),
+                _ev(plugin="engineering"),
+            ]
+        )
         assert len(store.by_plugin("engineering")) == 2
         assert len(store.by_plugin("testing")) == 1
         assert len(store.by_plugin("security")) == 0
 
     def test_by_pillar(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(pillar="engineering"),
-            _ev(pillar="testing"),
-        ])
+        store.add_batch(
+            [
+                _ev(pillar="engineering"),
+                _ev(pillar="testing"),
+            ]
+        )
         assert len(store.by_pillar("engineering")) == 1
 
     def test_by_file(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(file_path="src/main.py"),
-            _ev(file_path="src/main.py"),
-            _ev(file_path="src/utils.py"),
-            _ev(file_path=None),
-        ])
+        store.add_batch(
+            [
+                _ev(file_path="src/main.py"),
+                _ev(file_path="src/main.py"),
+                _ev(file_path="src/utils.py"),
+                _ev(file_path=None),
+            ]
+        )
         assert len(store.by_file("src/main.py")) == 2
         assert len(store.by_file("src/utils.py")) == 1
 
     def test_by_category(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(category="complexity"),
-            _ev(category="lint"),
-            _ev(category="complexity"),
-        ])
+        store.add_batch(
+            [
+                _ev(category="complexity"),
+                _ev(category="lint"),
+                _ev(category="complexity"),
+            ]
+        )
         assert len(store.by_category("complexity")) == 2
         assert len(store.by_category("lint")) == 1
 
     def test_critical(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(severity=Severity.critical),
-            _ev(severity=Severity.info),
-            _ev(severity=Severity.critical),
-        ])
+        store.add_batch(
+            [
+                _ev(severity=Severity.critical),
+                _ev(severity=Severity.info),
+                _ev(severity=Severity.critical),
+            ]
+        )
         assert len(store.critical()) == 2
 
     def test_by_evidence_id(self) -> None:
@@ -161,51 +175,61 @@ class TestAnalysis:
 
     def test_severity_counts(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(severity=Severity.info),
-            _ev(severity=Severity.info),
-            _ev(severity=Severity.error),
-        ])
+        store.add_batch(
+            [
+                _ev(severity=Severity.info),
+                _ev(severity=Severity.info),
+                _ev(severity=Severity.error),
+            ]
+        )
         counts = store.severity_counts()
         assert counts == {"info": 2, "error": 1}
 
     def test_type_counts(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(type=EvidenceType.metric),
-            _ev(type=EvidenceType.metric),
-            _ev(type=EvidenceType.finding),
-        ])
+        store.add_batch(
+            [
+                _ev(type=EvidenceType.metric),
+                _ev(type=EvidenceType.metric),
+                _ev(type=EvidenceType.finding),
+            ]
+        )
         counts = store.type_counts()
         assert counts == {"metric": 2, "finding": 1}
 
     def test_plugin_counts(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(plugin="eng"),
-            _ev(plugin="eng"),
-            _ev(plugin="test"),
-        ])
+        store.add_batch(
+            [
+                _ev(plugin="eng"),
+                _ev(plugin="eng"),
+                _ev(plugin="test"),
+            ]
+        )
         counts = store.plugin_counts()
         assert counts == {"eng": 2, "test": 1}
 
     def test_files_affected(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(file_path="a.py"),
-            _ev(file_path="b.py"),
-            _ev(file_path="a.py"),
-            _ev(file_path=None),
-        ])
+        store.add_batch(
+            [
+                _ev(file_path="a.py"),
+                _ev(file_path="b.py"),
+                _ev(file_path="a.py"),
+                _ev(file_path=None),
+            ]
+        )
         assert store.files_affected() == ["a.py", "b.py"]
 
     def test_categories(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(category="complexity"),
-            _ev(category="lint"),
-            _ev(category="complexity"),
-        ])
+        store.add_batch(
+            [
+                _ev(category="complexity"),
+                _ev(category="lint"),
+                _ev(category="complexity"),
+            ]
+        )
         assert store.categories() == ["complexity", "lint"]
 
     def test_empty_analysis(self) -> None:
@@ -226,19 +250,23 @@ class TestAnalysis:
 class TestDeduplication:
     def test_find_no_duplicates(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(message="one", category="a"),
-            _ev(message="two", category="b"),
-        ])
+        store.add_batch(
+            [
+                _ev(message="one", category="a"),
+                _ev(message="two", category="b"),
+            ]
+        )
         assert store.find_duplicates() == []
 
     def test_find_duplicates(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(message="dup", category="test", file_path="f.py"),
-            _ev(message="dup", category="test", file_path="f.py"),
-            _ev(message="other", category="test", file_path="f.py"),
-        ])
+        store.add_batch(
+            [
+                _ev(message="dup", category="test", file_path="f.py"),
+                _ev(message="dup", category="test", file_path="f.py"),
+                _ev(message="other", category="test", file_path="f.py"),
+            ]
+        )
         dup_groups = store.find_duplicates()
         assert len(dup_groups) == 1
         assert len(dup_groups[0]) == 2
@@ -289,10 +317,12 @@ class TestDeduplication:
 class TestSerialization:
     def test_to_json_roundtrip(self) -> None:
         store = EvidenceStore()
-        store.add_batch([
-            _ev(message="a", category="test", file_path="f.py"),
-            _ev(message="b", category="test", file_path="g.py"),
-        ])
+        store.add_batch(
+            [
+                _ev(message="a", category="test", file_path="f.py"),
+                _ev(message="b", category="test", file_path="g.py"),
+            ]
+        )
         data = store.to_json()
         restored = EvidenceStore.from_json(data)
         assert restored.count() == 2

@@ -136,7 +136,9 @@ class TestCleanup:
         assert not _td.exists()
         assert manager.workspace.temp_dir is None
 
-    def test_cleanup_removes_created_subdirs(self, ws_model: Workspace, manager: WorkspaceManager) -> None:
+    def test_cleanup_removes_created_subdirs(
+        self, ws_model: Workspace, manager: WorkspaceManager
+    ) -> None:
         manager.ensure_dirs()
         manager.cleanup()
         assert not ws_model.root.exists()

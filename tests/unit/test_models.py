@@ -50,7 +50,12 @@ class TestEnums:
         assert EvidenceType.metric.value == "metric"
 
     def test_severity_values(self) -> None:
-        assert list(Severity) == [Severity.info, Severity.warning, Severity.error, Severity.critical]
+        assert list(Severity) == [
+            Severity.info,
+            Severity.warning,
+            Severity.error,
+            Severity.critical,
+        ]
 
     def test_source_type_values(self) -> None:
         assert list(SourceType) == [SourceType.git, SourceType.zip, SourceType.folder]
@@ -73,7 +78,14 @@ class TestEnums:
 
 class TestEvidence:
     def test_minimal_evidence(self) -> None:
-        ev = Evidence(type=EvidenceType.finding, severity=Severity.warning, category="style", source_plugin="test", source_pillar="testing", message="issue found")
+        ev = Evidence(
+            type=EvidenceType.finding,
+            severity=Severity.warning,
+            category="style",
+            source_plugin="test",
+            source_pillar="testing",
+            message="issue found",
+        )
         assert isinstance(ev.evidence_id, UUID)
         assert isinstance(ev.timestamp, datetime)
         assert ev.file_path is None
@@ -98,7 +110,14 @@ class TestEvidence:
         assert ev.value == 5.0
 
     def test_json_roundtrip(self) -> None:
-        ev = Evidence(type=EvidenceType.finding, severity=Severity.error, category="security", source_plugin="security", source_pillar="security", message="vuln")
+        ev = Evidence(
+            type=EvidenceType.finding,
+            severity=Severity.error,
+            category="security",
+            source_plugin="security",
+            source_pillar="security",
+            message="vuln",
+        )
         data = json.loads(ev.model_dump_json())
         restored = Evidence.model_validate(data)
         assert restored.evidence_id == ev.evidence_id
@@ -114,8 +133,22 @@ class TestAuditResult:
         assert r.rules_passed == 0
 
     def test_with_evidence(self) -> None:
-        ev = Evidence(type=EvidenceType.finding, severity=Severity.warning, category="style", source_plugin="test", source_pillar="testing", message="msg")
-        r = AuditResult(plugin="test", version="1.0", pillar="testing", absolute_score=85.0, evidence=[ev], rules_passed=5)
+        ev = Evidence(
+            type=EvidenceType.finding,
+            severity=Severity.warning,
+            category="style",
+            source_plugin="test",
+            source_pillar="testing",
+            message="msg",
+        )
+        r = AuditResult(
+            plugin="test",
+            version="1.0",
+            pillar="testing",
+            absolute_score=85.0,
+            evidence=[ev],
+            rules_passed=5,
+        )
         assert r.absolute_score == 85.0
         assert len(r.evidence) == 1
         assert r.rules_passed == 5
@@ -123,19 +156,37 @@ class TestAuditResult:
 
 class TestWorkspace:
     def test_defaults(self) -> None:
-        ws = Workspace(root=Path("/tmp"), source_path=Path("/tmp/src"), working_dir=Path("/tmp/work"), cache_dir=Path("/tmp/cache"), evidence_dir=Path("/tmp/ev"), artifacts_dir=Path("/tmp/art"), logs_dir=Path("/tmp/logs"))
+        ws = Workspace(
+            root=Path("/tmp"),
+            source_path=Path("/tmp/src"),
+            working_dir=Path("/tmp/work"),
+            cache_dir=Path("/tmp/cache"),
+            evidence_dir=Path("/tmp/ev"),
+            artifacts_dir=Path("/tmp/art"),
+            logs_dir=Path("/tmp/logs"),
+        )
         assert ws.root == Path("/tmp")
         assert ws.capability_map.python is False
         assert isinstance(ws.created_at, datetime)
 
     def test_cleanup(self) -> None:
-        ws = Workspace(root=Path("/tmp"), source_path=Path("/tmp/src"), working_dir=Path("/tmp/work"), cache_dir=Path("/tmp/cache"), evidence_dir=Path("/tmp/ev"), artifacts_dir=Path("/tmp/art"), logs_dir=Path("/tmp/logs"))
+        ws = Workspace(
+            root=Path("/tmp"),
+            source_path=Path("/tmp/src"),
+            working_dir=Path("/tmp/work"),
+            cache_dir=Path("/tmp/cache"),
+            evidence_dir=Path("/tmp/ev"),
+            artifacts_dir=Path("/tmp/art"),
+            logs_dir=Path("/tmp/logs"),
+        )
         ws.cleanup()
 
 
 class TestRepository:
     def test_minimal(self) -> None:
-        repo = Repository(source_type=SourceType.git, source_uri="https://github.com/example/repo.git")
+        repo = Repository(
+            source_type=SourceType.git, source_uri="https://github.com/example/repo.git"
+        )
         assert isinstance(repo.id, UUID)
         assert repo.status == RepositoryStatus.pending
 
@@ -193,7 +244,14 @@ class TestGraph:
 
 class TestScoring:
     def test_scoring_rule(self) -> None:
-        rule = ScoringRule(id="r1", description="test", weight=10.0, metric_ref="test.metric", operator=Operator.le, target_value=5.0)
+        rule = ScoringRule(
+            id="r1",
+            description="test",
+            weight=10.0,
+            metric_ref="test.metric",
+            operator=Operator.le,
+            target_value=5.0,
+        )
         assert rule.operator == "<="
 
     def test_score_contribution(self) -> None:
@@ -266,7 +324,11 @@ class TestSession:
         assert s.duration_s > 0.0
 
     def test_to_debug_json_excludes_sensitive(self) -> None:
-        s = AuditSession(config=AuditConfig(sources=[SourceSpec(source_type=SourceType.folder, source_uri="/secret")]))
+        s = AuditSession(
+            config=AuditConfig(
+                sources=[SourceSpec(source_type=SourceType.folder, source_uri="/secret")]
+            )
+        )
         debug = s.to_debug_json()
         assert "config" not in debug
         assert "sources" not in debug
@@ -282,7 +344,9 @@ class TestSession:
 
 class TestReport:
     def test_artifact_ref_defaults(self) -> None:
-        ar = ArtifactRef(name="report.xml", path="/tmp/report.xml", type=ArtifactType.xml, source_plugin="test")
+        ar = ArtifactRef(
+            name="report.xml", path="/tmp/report.xml", type=ArtifactType.xml, source_plugin="test"
+        )
         assert ar.size_bytes == 0
 
     def test_report_defaults(self) -> None:
@@ -296,16 +360,32 @@ class TestStrictValidation:
         from pydantic import ValidationError
 
         with pytest.raises(ValidationError):
-            Evidence(type="invalid", severity="bad", category="x", source_plugin="x", source_pillar="x", message="x")
+            Evidence(
+                type="invalid",
+                severity="bad",
+                category="x",
+                source_plugin="x",
+                source_pillar="x",
+                message="x",
+            )
 
     def test_rejects_invalid_operator(self) -> None:
         from pydantic import ValidationError
 
         with pytest.raises(ValidationError):
-            ScoringRule(id="r1", description="test", weight=1.0, metric_ref="m", operator="wrong", target_value=1.0)
+            ScoringRule(
+                id="r1",
+                description="test",
+                weight=1.0,
+                metric_ref="m",
+                operator="wrong",
+                target_value=1.0,
+            )
 
     def test_accepts_valid_operator(self) -> None:
-        rule = ScoringRule(id="r1", description="test", weight=1.0, metric_ref="m", operator="<=", target_value=1.0)
+        rule = ScoringRule(
+            id="r1", description="test", weight=1.0, metric_ref="m", operator="<=", target_value=1.0
+        )
         assert rule.operator == Operator.le
 
 

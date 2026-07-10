@@ -11,6 +11,7 @@ from heimdall.planner.registry import PluginRegistry
 
 # ---- Fixtures ---------------------------------------------------------------
 
+
 @pytest.fixture
 def empty_registry() -> PluginRegistry:
     return PluginRegistry()
@@ -74,6 +75,7 @@ def minimal_capabilities() -> CapabilityMap:
 
 # ---- PluginRegistry tests ---------------------------------------------------
 
+
 class TestPluginRegistry:
     def test_register_and_get(self) -> None:
         reg = PluginRegistry()
@@ -95,28 +97,20 @@ class TestPluginRegistry:
     def test_discover_noop(self, empty_registry: PluginRegistry) -> None:
         empty_registry.discover()  # should not raise
 
-    def test_validate_all_passes(
-        self, populated_registry: PluginRegistry
-    ) -> None:
+    def test_validate_all_passes(self, populated_registry: PluginRegistry) -> None:
         errors = populated_registry.validate_all()
         assert errors == []
 
     def test_validate_duplicate_name(self) -> None:
         reg = PluginRegistry()
-        reg.register(
-            PluginMetadata(name="dup", display_name="A", pillar="test")
-        )
-        reg.register(
-            PluginMetadata(name="dup", display_name="B", pillar="test")
-        )
+        reg.register(PluginMetadata(name="dup", display_name="A", pillar="test"))
+        reg.register(PluginMetadata(name="dup", display_name="B", pillar="test"))
         errors = reg.validate_all()
         assert any("Duplicate" in e for e in errors), f"Expected duplicate error, got: {errors}"
 
     def test_validate_missing_pillar(self) -> None:
         reg = PluginRegistry()
-        reg.register(
-            PluginMetadata(name="nopillar", display_name="No Pillar")
-        )
+        reg.register(PluginMetadata(name="nopillar", display_name="No Pillar"))
         errors = reg.validate_all()
         assert any("no pillar" in e for e in errors)
 
@@ -135,9 +129,7 @@ class TestPluginRegistry:
 
     def test_validate_known_requirement(self) -> None:
         reg = PluginRegistry()
-        reg.register(
-            PluginMetadata(name="base", display_name="Base", pillar="test")
-        )
+        reg.register(PluginMetadata(name="base", display_name="Base", pillar="test"))
         reg.register(
             PluginMetadata(
                 name="dependent",
@@ -151,6 +143,7 @@ class TestPluginRegistry:
 
 
 # ---- AuditGraphBuilder tests ------------------------------------------------
+
 
 class TestAuditGraphBuilder:
     def test_empty_registry_returns_empty_graph(self) -> None:
@@ -243,9 +236,7 @@ class TestAuditGraphBuilder:
 
     def test_required_plugin_dependency_creates_edge(self) -> None:
         reg = PluginRegistry()
-        reg.register(
-            PluginMetadata(name="base", display_name="Base", pillar="test")
-        )
+        reg.register(PluginMetadata(name="base", display_name="Base", pillar="test"))
         reg.register(
             PluginMetadata(
                 name="dependent",
@@ -264,9 +255,7 @@ class TestAuditGraphBuilder:
 
     def test_optional_plugin_dependency(self) -> None:
         reg = PluginRegistry()
-        reg.register(
-            PluginMetadata(name="base", display_name="Base", pillar="test")
-        )
+        reg.register(PluginMetadata(name="base", display_name="Base", pillar="test"))
         reg.register(
             PluginMetadata(
                 name="dependent",
@@ -283,13 +272,9 @@ class TestAuditGraphBuilder:
 
     def test_entry_points_no_dependencies(self) -> None:
         reg = PluginRegistry()
+        reg.register(PluginMetadata(name="a", display_name="A", pillar="test"))
         reg.register(
-            PluginMetadata(name="a", display_name="A", pillar="test")
-        )
-        reg.register(
-            PluginMetadata(
-                name="b", display_name="B", pillar="test", requires_plugins=["a"]
-            )
+            PluginMetadata(name="b", display_name="B", pillar="test", requires_plugins=["a"])
         )
         builder = AuditGraphBuilder(reg)
         graph, decisions = builder.build_graph(CapabilityMap())
@@ -344,6 +329,7 @@ class TestAuditGraphBuilder:
 
 # ---- ExecutionGraphBuilder tests --------------------------------------------
 
+
 class TestExecutionGraphBuilder:
     def test_empty_graph(self) -> None:
         builder = ExecutionGraphBuilder()
@@ -352,9 +338,7 @@ class TestExecutionGraphBuilder:
         assert eg.dependencies_resolved is True
 
     def test_single_node(self) -> None:
-        graph = AuditGraph(
-            nodes=[AuditNode(id="only", plugin_name="only", pillar="test")]
-        )
+        graph = AuditGraph(nodes=[AuditNode(id="only", plugin_name="only", pillar="test")])
         builder = ExecutionGraphBuilder()
         eg = builder.build_execution_graph(graph)
         assert len(eg.layers) == 1

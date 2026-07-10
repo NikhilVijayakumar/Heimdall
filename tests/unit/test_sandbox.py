@@ -16,19 +16,25 @@ class TestSandboxManager:
             assert SandboxManager.is_available() is False
 
     def test_is_available_returns_false_when_docker_fails(self) -> None:
-        with patch("shutil.which", return_value="/usr/bin/docker"), patch(
-            "subprocess.run",
-            return_value=subprocess.CompletedProcess(
-                args=["docker", "info"], returncode=1, stdout="", stderr="error"
+        with (
+            patch("shutil.which", return_value="/usr/bin/docker"),
+            patch(
+                "subprocess.run",
+                return_value=subprocess.CompletedProcess(
+                    args=["docker", "info"], returncode=1, stdout="", stderr="error"
+                ),
             ),
         ):
             assert SandboxManager.is_available() is False
 
     def test_is_available_returns_true(self) -> None:
-        with patch("shutil.which", return_value="/usr/bin/docker"), patch(
-            "subprocess.run",
-            return_value=subprocess.CompletedProcess(
-                args=["docker", "info"], returncode=0, stdout="ok", stderr=""
+        with (
+            patch("shutil.which", return_value="/usr/bin/docker"),
+            patch(
+                "subprocess.run",
+                return_value=subprocess.CompletedProcess(
+                    args=["docker", "info"], returncode=0, stdout="ok", stderr=""
+                ),
             ),
         ):
             assert SandboxManager.is_available() is True
@@ -118,15 +124,17 @@ class TestSandboxManager:
 
     def test_collect_metrics_success(self) -> None:
         sandbox = Sandbox(container_id="abc123", image="python:3.12-slim")
-        inspect_data = json.dumps([
-            {
-                "State": {"Running": True, "ExitCode": 0},
-                "HostConfig": {
-                    "Memory": 536870912,
-                    "NanoCpus": 1000000000,
-                },
-            }
-        ])
+        inspect_data = json.dumps(
+            [
+                {
+                    "State": {"Running": True, "ExitCode": 0},
+                    "HostConfig": {
+                        "Memory": 536870912,
+                        "NanoCpus": 1000000000,
+                    },
+                }
+            ]
+        )
 
         with (
             patch.object(SandboxManager, "_docker", return_value="/usr/bin/docker"),

@@ -35,6 +35,7 @@ def target_dir(tmp_path: Path) -> Path:
 
 # ---- FolderAdapter tests ------------------------------------------------------
 
+
 class TestFolderAdapter:
     def test_prepare_creates_target(self, sample_dir: Path, target_dir: Path) -> None:
         adapter = FolderAdapter(str(sample_dir))
@@ -87,6 +88,7 @@ class TestFolderAdapter:
 
 # ---- ZipAdapter tests --------------------------------------------------------
 
+
 class TestZipAdapter:
     def test_prepare_extracts_contents(self, sample_zip: Path, target_dir: Path) -> None:
         adapter = ZipAdapter(str(sample_zip))
@@ -132,6 +134,7 @@ class TestZipAdapter:
 
 
 # ---- GitAdapter tests --------------------------------------------------------
+
 
 class TestGitAdapter:
     def test_init_stores_uri(self) -> None:
@@ -190,15 +193,20 @@ class TestGitAdapter:
 
 # ---- Cross-adapter consistency tests ----------------------------------------
 
+
 class TestAdapterConsistency:
-    def test_folder_and_zip_identical(self, sample_dir: Path, sample_zip: Path, tmp_path: Path) -> None:
+    def test_folder_and_zip_identical(
+        self, sample_dir: Path, sample_zip: Path, tmp_path: Path
+    ) -> None:
         folder_target = tmp_path / "folder"
         zip_target = tmp_path / "zip"
 
         FolderAdapter(str(sample_dir)).prepare(folder_target)
         ZipAdapter(str(sample_zip)).prepare(zip_target)
 
-        folder_files = {p.relative_to(folder_target) for p in folder_target.rglob("*") if p.is_file()}
+        folder_files = {
+            p.relative_to(folder_target) for p in folder_target.rglob("*") if p.is_file()
+        }
         zip_files = {p.relative_to(zip_target) for p in zip_target.rglob("*") if p.is_file()}
         assert folder_files == zip_files
 

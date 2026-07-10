@@ -125,7 +125,9 @@ class TestTestingPluginSuite:
         (test_dir / "test_main.py").write_text("def test_foo(): pass\n")
         session = _make_session(tmp_path)
         plugin = _TestPlugin()
-        plugin._runner.run = lambda *_, **__: SubprocessResult(stdout="collected 1 item", returncode=0)  # noqa: SLF001
+        plugin._runner.run = lambda *_, **__: SubprocessResult(
+            stdout="collected 1 item", returncode=0
+        )  # noqa: SLF001
         result = plugin.execute(session)
         assert isinstance(result, AuditResult)
 
@@ -135,7 +137,9 @@ class TestTestingPluginSuite:
         (test_dir / "test_main.py").write_text("def test_foo(): pass\n")
         session = _make_session(tmp_path)
         plugin = _TestPlugin()
-        plugin._runner.run = lambda *_, **__: SubprocessResult(stdout="collected 1 item", returncode=0)  # noqa: SLF001
+        plugin._runner.run = lambda *_, **__: SubprocessResult(
+            stdout="collected 1 item", returncode=0
+        )  # noqa: SLF001
         result = plugin.execute(session)
         assert isinstance(result, AuditResult)
 
@@ -146,7 +150,9 @@ class TestTestingPluginSuite:
         (tmp_path / "tests" / "integration" / "test_integ.py").write_text("def test_y(): pass")
         session = _make_session(tmp_path)
         plugin = _TestPlugin()
-        plugin._runner.run = lambda *_, **__: SubprocessResult(stdout="collected 2 items", returncode=0)  # noqa: SLF001
+        plugin._runner.run = lambda *_, **__: SubprocessResult(
+            stdout="collected 2 items", returncode=0
+        )  # noqa: SLF001
         result = plugin.execute(session)
         assert isinstance(result, AuditResult)
 
@@ -221,7 +227,13 @@ class TestDocumentationPlugin:
         assert result.absolute_score == 0.0
 
     def test_with_complete_docs(self, tmp_path: Path) -> None:
-        for doc in ("README.md", "LICENSE", "CONTRIBUTING.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md"):
+        for doc in (
+            "README.md",
+            "LICENSE",
+            "CONTRIBUTING.md",
+            "CHANGELOG.md",
+            "CODE_OF_CONDUCT.md",
+        ):
             (tmp_path / doc).write_text("# Test\n")
         session = _make_session(tmp_path)
         result = _DocPlugin().execute(session)
@@ -272,9 +284,7 @@ class TestSecurityPlugin:
         assert result.absolute_score >= 0
 
     def test_secrets_detected(self, tmp_path: Path) -> None:
-        (tmp_path / "config.py").write_text(
-            "API_KEY = 'sk-abcdefghijklmnopqrstuvwxyz123456'\n"
-        )
+        (tmp_path / "config.py").write_text("API_KEY = 'sk-abcdefghijklmnopqrstuvwxyz123456'\n")
         session = _make_session(tmp_path)
         plugin = _SecPlugin()
         plugin._runner.run = lambda *_, **__: SubprocessResult(returncode=-1)  # noqa: SLF001
@@ -282,7 +292,9 @@ class TestSecurityPlugin:
         assert isinstance(result, AuditResult)
 
     def test_bandit_issues(self, tmp_path: Path) -> None:
-        (tmp_path / "unsafe.py").write_text("import subprocess\nsubprocess.call(['rm', '-rf', '/'])\n")
+        (tmp_path / "unsafe.py").write_text(
+            "import subprocess\nsubprocess.call(['rm', '-rf', '/'])\n"
+        )
         session = _make_session(tmp_path)
         plugin = _SecPlugin()
 
@@ -336,7 +348,9 @@ class TestMLOpsPlugin:
 
     def test_mlflow_detected(self, tmp_path: Path) -> None:
         (tmp_path / "MLproject").write_text("")
-        (tmp_path / "train.py").write_text("import mlflow\nmlflow.set_tracking_uri('http://localhost')\n")
+        (tmp_path / "train.py").write_text(
+            "import mlflow\nmlflow.set_tracking_uri('http://localhost')\n"
+        )
         session = _make_session(tmp_path)
         plugin = _MLOpsPlugin()
         plugin._runner.run = lambda *_, **__: SubprocessResult(returncode=-1)  # noqa: SLF001
@@ -386,7 +400,9 @@ class TestRuntimePlugin:
         def mock_run(cmd, *_, **__):
             if isinstance(cmd, list):
                 if "python" in cmd[0]:
-                    return SubprocessResult(stdout="cold_start_ok\ninference_time:0.1234", returncode=0)
+                    return SubprocessResult(
+                        stdout="cold_start_ok\ninference_time:0.1234", returncode=0
+                    )
                 if cmd[0] == "nproc":
                     return SubprocessResult(stdout="8\n", returncode=0)
             return SubprocessResult(returncode=-1)
@@ -412,30 +428,36 @@ class TestRuntimePlugin:
 
 
 class TestPluginContracts:
-    @pytest.mark.parametrize("plugin_cls", [
-        _EngPlugin,
-        _TestPlugin,
-        _InfraPlugin,
-        _DocPlugin,
-        _SecPlugin,
-        _MLOpsPlugin,
-        _RuntimePlugin,
-    ])
+    @pytest.mark.parametrize(
+        "plugin_cls",
+        [
+            _EngPlugin,
+            _TestPlugin,
+            _InfraPlugin,
+            _DocPlugin,
+            _SecPlugin,
+            _MLOpsPlugin,
+            _RuntimePlugin,
+        ],
+    )
     def test_all_plugins_have_metadata(self, plugin_cls) -> None:
         p = plugin_cls()
         assert p.metadata.name
         assert p.metadata.pillar
         assert p.metadata.version
 
-    @pytest.mark.parametrize("plugin_cls", [
-        _EngPlugin,
-        _TestPlugin,
-        _InfraPlugin,
-        _DocPlugin,
-        _SecPlugin,
-        _MLOpsPlugin,
-        _RuntimePlugin,
-    ])
+    @pytest.mark.parametrize(
+        "plugin_cls",
+        [
+            _EngPlugin,
+            _TestPlugin,
+            _InfraPlugin,
+            _DocPlugin,
+            _SecPlugin,
+            _MLOpsPlugin,
+            _RuntimePlugin,
+        ],
+    )
     def test_all_plugins_handle_empty_session(self, plugin_cls) -> None:
         p = plugin_cls()
         result = p.execute(_empty_session())
@@ -443,15 +465,18 @@ class TestPluginContracts:
         assert result.plugin == plugin_cls().metadata.name
         assert result.pillar == plugin_cls().metadata.pillar
 
-    @pytest.mark.parametrize("plugin_cls", [
-        _EngPlugin,
-        _TestPlugin,
-        _InfraPlugin,
-        _DocPlugin,
-        _SecPlugin,
-        _MLOpsPlugin,
-        _RuntimePlugin,
-    ])
+    @pytest.mark.parametrize(
+        "plugin_cls",
+        [
+            _EngPlugin,
+            _TestPlugin,
+            _InfraPlugin,
+            _DocPlugin,
+            _SecPlugin,
+            _MLOpsPlugin,
+            _RuntimePlugin,
+        ],
+    )
     def test_all_plugins_produce_audit_result(self, plugin_cls, tmp_path: Path) -> None:
         (tmp_path / "sample.py").write_text("x = 1\ndef f(): pass\n")
         p = plugin_cls()
