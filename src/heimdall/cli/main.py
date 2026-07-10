@@ -318,10 +318,11 @@ def _run_audit(
         # 7. Ranking
         RankingEngine.rank_session(session, profile)
 
-        # 8. Reporting
-        ReportGenerator.generate_all(session)
-
+        # 8. Complete session first so Duration is accurate in the report
         orchestrator.complete(session)
+
+        # 9. Reporting
+        ReportGenerator.generate_all(session)
 
         # Print output
         ReportGenerator.print_leaderboard(session)
