@@ -240,3 +240,5 @@ mlruns/
 *.tar.gz
 *.zip
 !tests/fixtures/*.zip
+/.heimdall/
+/.github/agents/python.agent.md
