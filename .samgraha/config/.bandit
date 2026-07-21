@@ -1,0 +1,3 @@
+[bandit]
+exclude = .git,.venv,venv,__pycache__,tests,test
+skips = B101

@@ -1,0 +1,50 @@
+system_id: python_hackathon
+domain: ai-explanations
+scope: document
+kind: deterministic
+standard_version: "1.0"
+total_rules: 3
+total_weight: 3.0
+
+description: "Rules checking ML explainability documentation and prediction capability coverage."
+
+rules:
+  - id: ai-001
+    description: "README documents an explainability/interpretability method"
+    condition: "README.md mentions a recognized interpretability technique"
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: regex_match
+      target: README.md
+      patterns: ["SHAP", "LIME", "feature importance", "permutation importance",
+                 "attention weight", "interpretab", "explainab"]
+
+  - id: ai-002
+    description: "README documents specific prediction capabilities"
+    condition: "README.md mentions match prediction or player prediction capabilities"
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: regex_match
+      target: README.md
+      patterns: ["match winner", "win probability", "draw probability",
+                 "scoreline", "first team to score", "total goals",
+                 "both teams score", "goal scoring", "expected goals",
+                 "assist probability", "clean sheet", "player predict"]
+
+  - id: ai-003
+    description: "Prediction methodology documented in README"
+    condition: "README.md explains how predictions are generated (model type, features, or approach)"
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: regex_match
+      target: README.md
+      patterns: ["prediction method", "model approach", "feature set",
+                 "training data", "algorithm", "ensemble", "regression",
+                 "classification", "neural network", "random forest",
+                 "gradient boost", "xgboost", "lightgbm"]

@@ -1,0 +1,38 @@
+system_id: python_hackathon
+domain: data-quality
+scope: document
+kind: semantic
+
+description: "Semantic evaluation of data sources, collection methodology, and model development practices."
+
+metadata_fields:
+  - model_identifier
+  - provider
+  - prompt_version
+  - execution_timestamp
+  - standard_version
+
+ensemble:
+  required_models:
+    - claude-3-5-sonnet
+    - gemini-1.5-pro
+    - gpt-4o
+
+prompt_template: |
+  Analyze the README.md and documentation.
+  Verify the quality of the data sources used by the team.
+  Is the source of the data clearly stated and trustworthy?
+  Do they explain their data collection, cleaning, or preprocessing methods?
+  Does the team document their model development methodology?
+  - How did they split data (train/test, cross-validation, held-out set)?
+  - What feature engineering decisions did they make?
+  - Did they take steps to avoid data leakage?
+  - How did they validate their model's performance?
+  Provide a score out of 100 based on the clarity and quality of their data methodology and model development practices.
+
+evidence_requirements:
+  - type: json
+    schema:
+      score: number
+      reasoning: string
+      evidence: string
