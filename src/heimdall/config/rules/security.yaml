@@ -1,0 +1,32 @@
+rules:
+  - id: security.secrets
+    description: No hardcoded secrets detected
+    weight: 30.0
+    metric_ref: security.secrets
+    operator: not_exists
+    target_value: 0
+    evidence_category: secrets
+
+  - id: security.bandit
+    description: Bandit security audit passes
+    weight: 25.0
+    metric_ref: security.bandit
+    operator: ">="
+    target_value: 80
+    evidence_category: bandit
+
+  - id: security.dependencies
+    description: No vulnerable dependencies found
+    weight: 25.0
+    metric_ref: security.dependencies
+    operator: not_exists
+    target_value: 0
+    evidence_category: dependencies
+
+  - id: security.licenses
+    description: All licenses are compatible
+    weight: 20.0
+    metric_ref: security.licenses
+    operator: exists
+    target_value: 0
+    evidence_category: licenses

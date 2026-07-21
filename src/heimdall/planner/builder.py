@@ -26,9 +26,7 @@ class AuditGraphBuilder:
     def __init__(self, registry: PluginRegistry) -> None:
         self._registry = registry
 
-    def build_graph(
-        self, capabilities: CapabilityMap
-    ) -> tuple[AuditGraph, list[PluginDecision]]:
+    def build_graph(self, capabilities: CapabilityMap) -> tuple[AuditGraph, list[PluginDecision]]:
         caps_set = self._capability_map_to_set(capabilities)
         nodes: list[AuditNode] = []
         decisions: list[PluginDecision] = []
@@ -64,9 +62,7 @@ class AuditGraphBuilder:
         edges = self._build_edges(nodes, decisions)
         self._detect_cycles(nodes, edges)
 
-        entry_points = [
-            n.id for n in nodes if not any(e.to_node == n.id for e in edges)
-        ]
+        entry_points = [n.id for n in nodes if not any(e.to_node == n.id for e in edges)]
 
         audit_graph = AuditGraph(
             nodes=nodes,
@@ -79,9 +75,7 @@ class AuditGraphBuilder:
     def _capability_map_to_set(self, cm: CapabilityMap) -> set[str]:
         return {k for k, v in cm.model_dump().items() if v}
 
-    def _decide_plugin(
-        self, metadata: PluginMetadata, caps_set: set[str]
-    ) -> PluginDecision:
+    def _decide_plugin(self, metadata: PluginMetadata, caps_set: set[str]) -> PluginDecision:
         required = list(metadata.required_capabilities)
         matched = [c for c in required if c in caps_set]
         missing = [c for c in required if c not in caps_set]
@@ -93,14 +87,8 @@ class AuditGraphBuilder:
             reason = f"Missing capabilities: {', '.join(missing)}"
 
         required_plugins = list(metadata.requires_plugins)
-        matched_plugins = [
-            p
-            for p in required_plugins
-            if self._registry.get_plugin(p) is not None
-        ]
-        missing_plugins = [
-            p for p in required_plugins if p not in matched_plugins
-        ]
+        matched_plugins = [p for p in required_plugins if self._registry.get_plugin(p) is not None]
+        missing_plugins = [p for p in required_plugins if p not in matched_plugins]
 
         return PluginDecision(
             plugin_name=metadata.name,
@@ -148,9 +136,7 @@ class AuditGraphBuilder:
 
         return edges
 
-    def _detect_cycles(
-        self, nodes: list[AuditNode], edges: list[DependencyEdge]
-    ) -> None:
+    def _detect_cycles(self, nodes: list[AuditNode], edges: list[DependencyEdge]) -> None:
         adj: dict[str, list[str]] = defaultdict(list)
         for e in edges:
             adj[e.from_node].append(e.to_node)
@@ -187,9 +173,7 @@ class AuditGraphBuilder:
 
 
 class ExecutionGraphBuilder:
-    def build_execution_graph(
-        self, audit_graph: AuditGraph
-    ) -> ExecutionGraph:
+    def build_execution_graph(self, audit_graph: AuditGraph) -> ExecutionGraph:
         node_ids = {n.id for n in audit_graph.nodes}
         adj: dict[str, list[str]] = defaultdict(list)
         in_degree: dict[str, int] = defaultdict(int)
@@ -236,9 +220,7 @@ class ExecutionGraphBuilder:
                     layer_number=depth,
                     parallel=is_parallel,
                     nodes=nodes_in_layer,
-                    description=(
-                        f"Layer {depth}: {len(nodes_in_layer)} plugin(s)"
-                    ),
+                    description=(f"Layer {depth}: {len(nodes_in_layer)} plugin(s)"),
                 )
             )
 

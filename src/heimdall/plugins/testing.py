@@ -43,7 +43,9 @@ class TestingPlugin(BasePlugin):
         repo_data = session.repositories.get(repo_key, {})
         ws_data = repo_data.get("workspace")
         if not ws_data:
-            return AuditResult(plugin="testing", version="0.1.0", pillar="testing", absolute_score=0.0)
+            return AuditResult(
+                plugin="testing", version="0.1.0", pillar="testing", absolute_score=0.0
+            )
         ws_path = Path(str(ws_data)) if isinstance(ws_data, str) else Path("/tmp")
         artifacts_dir = ws_path / "artifacts"
 
@@ -74,8 +76,12 @@ class TestingPlugin(BasePlugin):
             absolute_score=absolute,
             evidence=ev,
             evidence_ids=[e.evidence_id for e in ev],
-            rules_passed=sum(1 for s in [pytest_score, coverage_score, classification_score] if s >= 0.5),
-            rules_failed=sum(1 for s in [pytest_score, coverage_score, classification_score] if s < 0.5),
+            rules_passed=sum(
+                1 for s in [pytest_score, coverage_score, classification_score] if s >= 0.5
+            ),
+            rules_failed=sum(
+                1 for s in [pytest_score, coverage_score, classification_score] if s < 0.5
+            ),
         )
 
     def _check_pytest(self, ws_path: Path) -> float:
@@ -84,12 +90,16 @@ class TestingPlugin(BasePlugin):
         assert self._scanner is not None
         test_dirs = [d for d in ws_path.iterdir() if d.is_dir() and d.name in ("tests", "test")]
         if not test_dirs:
-            self._evidence.log("No test directory found", severity=Severity.warning, category="pytest")
+            self._evidence.log(
+                "No test directory found", severity=Severity.warning, category="pytest"
+            )
             return 0.2
 
         py_test_files = list(ws_path.rglob("test_*.py")) + list(ws_path.rglob("*_test.py"))
         if not py_test_files:
-            self._evidence.log("No pytest test files found", severity=Severity.warning, category="pytest")
+            self._evidence.log(
+                "No pytest test files found", severity=Severity.warning, category="pytest"
+            )
             return 0.2
 
         self._evidence.metric(
@@ -139,7 +149,11 @@ class TestingPlugin(BasePlugin):
             timeout=120,
         )
         if result.returncode != 0:
-            self._evidence.log("Coverage run failed or not supported", severity=Severity.warning, category="coverage")
+            self._evidence.log(
+                "Coverage run failed or not supported",
+                severity=Severity.warning,
+                category="coverage",
+            )
             return 0.3
 
         report_result = self._runner.run(

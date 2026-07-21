@@ -50,6 +50,7 @@ def run_data_quality_audit(repo_path):
         "datahub_url_count": 0,
         "codebase_split_patterns_found": [],
         "codebase_split_pattern_count": 0,
+        "readme_text": "",
     }
 
     # Check for data directories
@@ -104,6 +105,8 @@ def run_data_quality_audit(repo_path):
                 content = f.read()
         except OSError:
             continue
+
+        result["readme_text"] = content
 
         for pat in DATAHUB_URL_PATTERNS:
             matches = pat.findall(content)

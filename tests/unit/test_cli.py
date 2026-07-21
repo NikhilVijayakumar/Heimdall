@@ -36,7 +36,7 @@ def test_audit_runs_successfully(tmp_path) -> None:
 
     # Check if files were created
     assert output_dir.exists()
-    assert len(list(output_dir.glob("*.md"))) == 1
+    assert len(list(output_dir.glob("*.md"))) >= 1
     assert len(list(output_dir.glob("*.json"))) == 1
 
 

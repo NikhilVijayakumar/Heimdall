@@ -1,0 +1,24 @@
+rules:
+  - id: testing.pytest
+    description: Pytest test suite exists and executes successfully
+    weight: 35.0
+    metric_ref: testing.pytest
+    operator: exists
+    target_value: 0
+    evidence_category: pytest
+
+  - id: testing.coverage
+    description: Test coverage meets threshold
+    weight: 35.0
+    metric_ref: testing.coverage
+    operator: ">="
+    target_value: 60
+    evidence_category: coverage
+
+  - id: testing.test_classification
+    description: Tests are properly classified (unit/integration/e2e)
+    weight: 30.0
+    metric_ref: testing.test_classification
+    operator: ">="
+    target_value: 1
+    evidence_category: test_classification

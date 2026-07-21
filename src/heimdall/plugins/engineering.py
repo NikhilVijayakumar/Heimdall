@@ -44,7 +44,9 @@ class EngineeringPlugin(BasePlugin):
         repo_data = session.repositories.get(repo_key, {})
         ws_data = repo_data.get("workspace")
         if not ws_data:
-            return AuditResult(plugin="engineering", version="0.1.0", pillar="engineering", absolute_score=0.0)
+            return AuditResult(
+                plugin="engineering", version="0.1.0", pillar="engineering", absolute_score=0.0
+            )
         ws_path = Path(str(ws_data)) if isinstance(ws_data, str) else Path("/tmp")
         artifacts_dir = ws_path / "artifacts"
 
@@ -90,8 +92,28 @@ class EngineeringPlugin(BasePlugin):
             absolute_score=absolute,
             evidence=ev,
             evidence_ids=[e.evidence_id for e in ev],
-            rules_passed=sum(1 for s in [complexity_score, dead_code_score, type_hint_score, lint_score, maint_score] if s >= 0.5),
-            rules_failed=sum(1 for s in [complexity_score, dead_code_score, type_hint_score, lint_score, maint_score] if s < 0.5),
+            rules_passed=sum(
+                1
+                for s in [
+                    complexity_score,
+                    dead_code_score,
+                    type_hint_score,
+                    lint_score,
+                    maint_score,
+                ]
+                if s >= 0.5
+            ),
+            rules_failed=sum(
+                1
+                for s in [
+                    complexity_score,
+                    dead_code_score,
+                    type_hint_score,
+                    lint_score,
+                    maint_score,
+                ]
+                if s < 0.5
+            ),
         )
 
     def _check_complexity(self, ws_path: Path) -> float:
@@ -164,9 +186,15 @@ class EngineeringPlugin(BasePlugin):
                 self._evidence.log("vulture not available", category="dead_code")
                 return 0.0
 
-            dead_items = [line for line in result.stdout.splitlines() if line.strip() and "unused" in line.lower()]
+            dead_items = [
+                line
+                for line in result.stdout.splitlines()
+                if line.strip() and "unused" in line.lower()
+            ]
             if not dead_items:
-                self._evidence.log("No dead code detected", severity=Severity.info, category="dead_code")
+                self._evidence.log(
+                    "No dead code detected", severity=Severity.info, category="dead_code"
+                )
                 return 1.0
 
             self._evidence.finding(
@@ -192,7 +220,11 @@ class EngineeringPlugin(BasePlugin):
         for f in py_files:
             try:
                 tree = ast.parse(f.read_text(encoding="utf-8", errors="ignore"))
-                funcs = [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
+                funcs = [
+                    n
+                    for n in ast.walk(tree)
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+                ]
                 for func in funcs:
                     total_functions += 1
                     if func.returns is not None:
@@ -256,10 +288,16 @@ class EngineeringPlugin(BasePlugin):
     def _check_duplications(self, ws_path: Path) -> list[str]:
         assert self._runner is not None
         try:
-            result = self._runner.run([
-                "pylint", "--disable=all", "--enable=duplicate-code",
-                "--ignore-comments", "yes", str(ws_path),
-            ])
+            result = self._runner.run(
+                [
+                    "pylint",
+                    "--disable=all",
+                    "--enable=duplicate-code",
+                    "--ignore-comments",
+                    "yes",
+                    str(ws_path),
+                ]
+            )
             if result.returncode not in (0, 2, 4, 8, 16, 32):
                 return []
             return [line for line in result.stdout.splitlines() if "duplicate" in line.lower()]

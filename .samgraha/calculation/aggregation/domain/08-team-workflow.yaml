@@ -5,7 +5,8 @@ inputs:
   deterministic: calculation/deterministic/document/08-team-workflow.yaml
   semantic: calculation/semantic/ensemble/08-team-workflow.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 1.00
+  semantic: 0.00
+weight_rationale: "Fully deterministic: git history (commit count, author diversity, commit size distribution, contribution balance, conventional commits, PR evidence) is objectively measurable from the repository."
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

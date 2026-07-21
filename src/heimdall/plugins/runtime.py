@@ -39,7 +39,9 @@ class RuntimePlugin(BasePlugin):
         repo_data = session.repositories.get(repo_key, {})
         ws_data = repo_data.get("workspace")
         if not ws_data:
-            return AuditResult(plugin="runtime", version="0.1.0", pillar="runtime", absolute_score=0.0)
+            return AuditResult(
+                plugin="runtime", version="0.1.0", pillar="runtime", absolute_score=0.0
+            )
         ws_path = Path(str(ws_data)) if isinstance(ws_data, str) else Path("/tmp")
 
         self._scanner = FileScanner(ws_path)
@@ -72,8 +74,12 @@ class RuntimePlugin(BasePlugin):
             absolute_score=absolute,
             evidence=ev,
             evidence_ids=[e.evidence_id for e in ev],
-            rules_passed=sum(1 for s in [cold_start_score, inference_score, mem_score, cpu_gpu_score] if s >= 0.5),
-            rules_failed=sum(1 for s in [cold_start_score, inference_score, mem_score, cpu_gpu_score] if s < 0.5),
+            rules_passed=sum(
+                1 for s in [cold_start_score, inference_score, mem_score, cpu_gpu_score] if s >= 0.5
+            ),
+            rules_failed=sum(
+                1 for s in [cold_start_score, inference_score, mem_score, cpu_gpu_score] if s < 0.5
+            ),
         )
 
     def _measure_cold_start(self, ws_path: Path) -> float:
@@ -118,7 +124,10 @@ class RuntimePlugin(BasePlugin):
         self._metrics.start()
         try:
             result = self._runner.run(
-                ["python3", "-c", """
+                [
+                    "python3",
+                    "-c",
+                    """
 import time
 import math
 start = time.time()
@@ -126,7 +135,8 @@ for i in range(100000):
     math.sqrt(i * 3.14159)
 elapsed = time.time() - start
 print(f"inference_time:{elapsed:.4f}")
-"""],
+""",
+                ],
                 timeout=30,
             )
         except (FileNotFoundError, OSError):

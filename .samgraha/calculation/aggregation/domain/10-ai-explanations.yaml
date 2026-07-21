@@ -5,7 +5,8 @@ inputs:
   deterministic: calculation/deterministic/document/10-ai-explanations.yaml
   semantic: calculation/semantic/ensemble/10-ai-explanations.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 0.00
+  semantic: 1.00
+weight_rationale: "Fully semantic: judging the quality of AI-generated explanations is inherently a semantic/LLM evaluation task, not a deterministic one."
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

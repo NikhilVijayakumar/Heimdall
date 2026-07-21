@@ -1,3 +1,9 @@
-[bandit]
-exclude = .git,.venv,venv,__pycache__,tests,test
-skips = B101
+exclude_dirs:
+  - .git
+  - .venv
+  - venv
+  - __pycache__
+  - tests
+  - test
+skips:
+  - B101

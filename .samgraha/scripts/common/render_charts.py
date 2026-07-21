@@ -79,22 +79,28 @@ def _apply_style(ax):
 # Chart 1: Field Distribution
 # ---------------------------------------------------------------------------
 
-def chart_field_distribution(team_score, global_mean, global_stdev,
+def chart_field_distribution(team_score, global_median, global_mad,
                              domain_name, output_path):
     """
     Show where one team's score sits against the field distribution.
-    Uses a normal curve overlay on a bar histogram.
+    Uses a normal curve overlay on a bar histogram, centered/scaled by
+    median/MAD (not mean/stdev) so the curve matches the same robust
+    Z-score basis used to compute the team's bonus (see statistics.py).
     """
     _ensure_dir(output_path)
 
     fig, ax = plt.subplots(figsize=(6, 3.5))
 
-    # Generate synthetic distribution from mean/stdev
-    if global_stdev > 0:
-        x = np.linspace(max(0, global_mean - 3 * global_stdev),
-                        min(100, global_mean + 3 * global_stdev), 100)
-        y = (1 / (global_stdev * np.sqrt(2 * np.pi))) * np.exp(
-            -0.5 * ((x - global_mean) / global_stdev) ** 2
+    # MAD -> normal-consistent sigma estimate (same 1.4826 constant that is
+    # the inverse of statistics.py's 0.6745 Z-score scaling factor).
+    sigma_hat = 1.4826 * global_mad
+
+    # Generate synthetic distribution from median/sigma_hat
+    if sigma_hat > 0:
+        x = np.linspace(max(0, global_median - 3 * sigma_hat),
+                        min(100, global_median + 3 * sigma_hat), 100)
+        y = (1 / (sigma_hat * np.sqrt(2 * np.pi))) * np.exp(
+            -0.5 * ((x - global_median) / sigma_hat) ** 2
         )
         ax.fill_between(x, y, alpha=0.15, color=COLORS["primary"])
         ax.plot(x, y, color=COLORS["primary"], linewidth=1.5)
@@ -102,8 +108,8 @@ def chart_field_distribution(team_score, global_mean, global_stdev,
     # Team marker
     ax.axvline(x=team_score, color=COLORS["danger"], linewidth=2,
                linestyle="--", label=f"Team: {team_score:.1f}")
-    ax.axvline(x=global_mean, color=COLORS["primary"], linewidth=1.5,
-               linestyle="-", label=f"Mean: {global_mean:.1f}")
+    ax.axvline(x=global_median, color=COLORS["primary"], linewidth=1.5,
+               linestyle="-", label=f"Median: {global_median:.1f}")
 
     ax.set_title(f"Score Distribution — {domain_name}", fontsize=11,
                  fontweight="bold", color=COLORS["text"])
@@ -394,7 +400,7 @@ def generate_charts(spec, output_dir):
     Generate charts based on a specification dict.
 
     spec keys:
-      - domain_charts: {"{participant}_{domain}": {team_score, global_mean, ...}}
+      - domain_charts: {"{participant}_{domain}": {team_score, global_median, ...}}
       - rank_charts: {domain_name: {teams_data}} — once per domain
       - team_charts: {team_name: {domain_scores_list}}
     """
@@ -420,8 +426,8 @@ def generate_charts(spec, output_dir):
         if "team_score" in data:
             chart_field_distribution(
                 data["team_score"],
-                data.get("global_mean", 0),
-                data.get("global_stdev", 0),
+                data.get("global_median", 0),
+                data.get("global_mad", 0),
                 f"{pname} — {domain_name}",
                 os.path.join(output_dir, f"{safe_key}-field-distribution.png"),
             )

@@ -5,7 +5,8 @@ inputs:
   deterministic: calculation/deterministic/document/05-security.yaml
   semantic: calculation/semantic/ensemble/05-security.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 0.40
+  semantic: 0.60
+weight_rationale: "Semantic-leaning: SAST tools (bandit) catch known patterns, but judging real exploitability and secure-design intent needs LLM review."
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

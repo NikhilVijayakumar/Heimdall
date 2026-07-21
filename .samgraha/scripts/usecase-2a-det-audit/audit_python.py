@@ -154,7 +154,7 @@ def _run_radon(repo_path):
     
     # Run radon
     rc, stdout, _ = _run_tool(
-        ["python", "-m", "radon", "cc", repo_path, "-j", "--no-assert"],
+        [sys.executable, "-m", "radon", "cc", repo_path, "-j", "--no-assert"],
         timeout=60,
     )
     if rc == 0 and stdout.strip():
@@ -233,11 +233,11 @@ def _run_mypy(repo_path):
         result["mypy_config_found"] = True
     
     # Build command
-    cmd = ["python", "-m", "mypy", repo_path, "--ignore-missing-imports", "--no-error-summary"]
+    cmd = [sys.executable, "-m", "mypy", repo_path, "--ignore-missing-imports", "--no-error-summary"]
     if os.path.exists(mypy_cfg):
-        cmd = ["python", "-m", "mypy", "--config-file", mypy_cfg, repo_path, "--no-error-summary"]
+        cmd = [sys.executable, "-m", "mypy", "--config-file", mypy_cfg, repo_path, "--no-error-summary"]
     elif os.path.exists(mypy_cfg2):
-        cmd = ["python", "-m", "mypy", "--config-file", mypy_cfg2, repo_path, "--no-error-summary"]
+        cmd = [sys.executable, "-m", "mypy", "--config-file", mypy_cfg2, repo_path, "--no-error-summary"]
     
     rc, stdout, _ = _run_tool(cmd, timeout=60)
     if rc >= 0 and stdout.strip():
@@ -284,7 +284,7 @@ def _run_pylint(repo_path):
     
     # Run pylint
     cmd = [
-        "python", "-m", "pylint",
+        sys.executable, "-m", "pylint",
         "--output-format=json",
         "--disable=C0114,C0115,C0116,C0103,R0903,R0913,R0902,W0212,W0611,W0612,W0613,W0621,C0301,C0303,C0304,C0305",
         "--max-line-length=120",
@@ -345,7 +345,7 @@ def _run_flake8(repo_path):
     
     # Run flake8 with default format (flake8 doesn't support JSON)
     cmd = [
-        "python", "-m", "flake8",
+        sys.executable, "-m", "flake8",
         "--max-line-length=120",
         "--exclude=.git,.venv,venv,__pycache__,tests,test,build,dist",
         repo_path,
@@ -410,7 +410,7 @@ def _run_black(repo_path):
     
     # Run black in check mode
     cmd = [
-        "python", "-m", "black",
+        sys.executable, "-m", "black",
         "--check",
         "--line-length=120",
         "--target-version=py310",
@@ -459,7 +459,7 @@ def _run_isort(repo_path):
     
     # Run isort in check mode
     cmd = [
-        "python", "-m", "isort",
+        sys.executable, "-m", "isort",
         "--check-only",
         "--diff",
         "--line-length=120",
@@ -554,8 +554,13 @@ def run_python_audit(repo_path):
         
         # Structure
         "top_level_dir_count": _count_top_level_dirs(repo_path),
+
+        # Pre-commit
+        "pre_commit_config_found": os.path.isfile(
+            os.path.join(repo_path, ".pre-commit-config.yaml")
+        ),
     }
-    
+
     return result
 
 

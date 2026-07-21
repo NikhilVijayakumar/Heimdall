@@ -32,13 +32,12 @@ rules:
       target: Dockerfile
 
   - id: inf-003
-    severity: warning
-    weight: 1
     description: "Docker Compose configuration exists"
-    check:
-      file_globs:
-        - "docker-compose.yaml"
-        - "docker-compose.yml"
-        - "docker-compose.*.yaml"
-        - "compose.yaml"
-        - "compose.yml"
+    condition: "repository contains a docker-compose file at root"
+    message: "Missing Docker Compose configuration."
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: file_presence
+      target: docker-compose

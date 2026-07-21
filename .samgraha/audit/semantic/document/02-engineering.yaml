@@ -3,7 +3,9 @@ domain: engineering
 scope: document
 kind: semantic
 
-description: "Semantic evaluation of code quality, maintainability, and engineering practices."
+description: >
+  Semantic evaluation of engineering quality, maintainability, architectural
+  maturity, code readability, and long-term sustainability.
 
 metadata_fields:
   - model_identifier
@@ -18,17 +20,56 @@ ensemble:
     - gemini-1.5-pro
     - gpt-4o
 
+evaluation_principles:
+  - Evaluate engineering quality rather than implementation completeness.
+  - Evaluate only observable evidence.
+  - Do not assume undocumented design decisions.
+  - Prefer implementation quality over stated intentions.
+  - Consider the scope and complexity expected for a hackathon project.
+  - Focus on maintainability rather than feature count.
+
 prompt_template: |
-  Analyze the source code structure and engineering practices in this repository.
-  Is the code well-organized, readable, and maintainable?
-  Is there evidence of sound design principles (e.g. separation of concerns, modularity)?
-  Does the complexity of the codebase remain manageable for a hackathon project?
-  Are type annotations used consistently to improve code clarity?
-  Provide a score out of 100 based on the overall engineering quality.
+  Analyze the source code, project organization, and engineering practices.
+
+  Evaluate the overall engineering maturity of the project rather than
+  individual programming errors.
+
+  Consider:
+
+  - Code organization and logical project structure.
+  - Separation of concerns and modular decomposition.
+  - Readability and maintainability of the codebase.
+  - Consistency of coding style across the project.
+  - Architectural coherence and design decisions.
+  - Appropriate abstraction without unnecessary complexity.
+  - Reusability and extensibility of components.
+  - Appropriate use of type annotations where beneficial.
+  - Naming quality for modules, classes, functions, and variables.
+  - Balance between engineering quality and hackathon delivery speed.
+
+  Do not penalize teams solely for having fewer features.
+  Evaluate the quality of the implemented solution.
+
+  Provide:
+
+  - Overall engineering score (0-100)
+  - Engineering strengths
+  - Engineering weaknesses
+  - Recommendations for improvement
+  - Supporting evidence from the repository
 
 evidence_requirements:
   - type: json
     schema:
-      score: number
+      overall_score: number
       reasoning: string
       evidence: string
+
+      strengths:
+        - string
+
+      weaknesses:
+        - string
+
+      recommendations:
+        - string

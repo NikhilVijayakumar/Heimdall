@@ -3,7 +3,9 @@ domain: runtime
 scope: document
 kind: semantic
 
-description: "Semantic evaluation of runtime performance quality, memory efficiency, and API design robustness."
+description: >
+  Semantic evaluation of runtime architecture, inference efficiency,
+  operational readiness, API usability, and execution maturity.
 
 metadata_fields:
   - model_identifier
@@ -18,17 +20,58 @@ ensemble:
     - gemini-1.5-pro
     - gpt-4o
 
+evaluation_principles:
+  - Evaluate runtime quality rather than benchmark numbers.
+  - Evaluate only observable evidence.
+  - Do not assume undocumented optimizations.
+  - Consider the scope and complexity expected for a hackathon project.
+  - Reward efficient runtime design and operational readiness.
+  - Focus on architectural quality rather than implementation size.
+
 prompt_template: |
-  Analyze the repository's inference pipeline and runtime characteristics.
-  Is the model inference pipeline designed to be memory-efficient and suitable for 12GB VRAM hardware?
-  Does the team demonstrate awareness of optimization techniques (e.g. quantization, batching)?
-  Is the predict() API clean, well-documented, and backwards-compatible?
-  Is there evidence that the team tested their model within the competition's 30-second inference constraint?
-  Provide a score out of 100 based on the runtime quality and constraint awareness.
+  Analyze the repository's runtime architecture, inference workflow,
+  and operational characteristics.
+
+  Evaluate the overall runtime maturity of the project based on
+  observable implementation and documentation.
+
+  Consider:
+
+  - Whether the inference pipeline is well-structured and maintainable.
+  - Whether runtime design demonstrates awareness of performance and resource efficiency.
+  - Whether memory usage and execution efficiency appear appropriate for the intended deployment environment.
+  - Whether optimization techniques are applied where beneficial.
+  - Whether inference workflows are predictable, reliable, and repeatable.
+  - Whether public APIs are intuitive, stable, and consistently designed.
+  - Whether runtime configuration and execution behavior are clearly documented.
+  - Whether error handling and failure recovery contribute to runtime robustness.
+  - Whether deployment constraints and operational limitations are acknowledged.
+  - Whether the overall runtime architecture is appropriate for a hackathon project.
+
+  Do not reward projects solely for performance claims or benchmark results.
+  Evaluate the quality of the runtime design, engineering decisions,
+  and operational maturity.
+
+  Provide:
+
+  - Overall runtime score (0-100)
+  - Runtime strengths
+  - Runtime weaknesses
+  - Recommendations for improvement
+  - Supporting evidence from the repository
 
 evidence_requirements:
   - type: json
     schema:
-      score: number
+      overall_score: number
       reasoning: string
       evidence: string
+
+      strengths:
+        - string
+
+      weaknesses:
+        - string
+
+      recommendations:
+        - string

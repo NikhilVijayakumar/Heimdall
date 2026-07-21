@@ -3,7 +3,10 @@ domain: data-quality
 scope: document
 kind: semantic
 
-description: "Semantic evaluation of data sources, collection methodology, and model development practices."
+description: >
+  Semantic evaluation of data quality, dataset suitability, feature engineering,
+  data preparation, validation methodology, and overall machine learning
+  development practices.
 
 metadata_fields:
   - model_identifier
@@ -18,21 +21,59 @@ ensemble:
     - gemini-1.5-pro
     - gpt-4o
 
+evaluation_principles:
+  - Evaluate data quality rather than dataset size.
+  - Evaluate only observable evidence.
+  - Do not assume undocumented data processing practices.
+  - Consider the scope and complexity expected for a hackathon project.
+  - Reward sound machine learning methodology over model performance.
+  - Focus on engineering rigor throughout the data lifecycle.
+
 prompt_template: |
-  Analyze the README.md and documentation.
-  Verify the quality of the data sources used by the team.
-  Is the source of the data clearly stated and trustworthy?
-  Do they explain their data collection, cleaning, or preprocessing methods?
-  Does the team document their model development methodology?
-  - How did they split data (train/test, cross-validation, held-out set)?
-  - What feature engineering decisions did they make?
-  - Did they take steps to avoid data leakage?
-  - How did they validate their model's performance?
-  Provide a score out of 100 based on the clarity and quality of their data methodology and model development practices.
+  Analyze the repository documentation, README, notebooks, and source code
+  to evaluate the overall quality of the project's data engineering and
+  machine learning methodology.
+
+  Consider:
+
+  - Whether the data sources are clearly identified and appropriate for the problem.
+  - Whether the reliability, relevance, and quality of the datasets are discussed.
+  - Whether data collection, preprocessing, cleaning, and transformation are well documented.
+  - Whether feature engineering decisions are reasonable and well justified.
+  - Whether the dataset preparation pipeline is clearly explained.
+  - Whether training, validation, and testing strategies are appropriate.
+  - Whether the project demonstrates awareness of data leakage, bias, overfitting,
+    class imbalance, and other common machine learning risks.
+  - Whether model evaluation methodology is appropriate for the prediction task.
+  - Whether evaluation metrics are justified and correctly interpreted.
+  - Whether limitations of the data or model are acknowledged.
+  - Whether the overall machine learning methodology demonstrates sound
+    engineering practices appropriate for a hackathon project.
+
+  Do not reward projects solely for using larger datasets or more complex models.
+  Evaluate the quality of the data methodology, engineering decisions,
+  and machine learning practices.
+
+  Provide:
+
+  - Overall data quality score (0-100)
+  - Data engineering strengths
+  - Data engineering weaknesses
+  - Recommendations for improvement
+  - Supporting evidence from the repository
 
 evidence_requirements:
   - type: json
     schema:
-      score: number
+      overall_score: number
       reasoning: string
       evidence: string
+
+      strengths:
+        - string
+
+      weaknesses:
+        - string
+
+      recommendations:
+        - string

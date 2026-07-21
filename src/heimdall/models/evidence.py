@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, Field
 
 from heimdall.models.enums import EvidenceType, Severity
+from heimdall.models.reporting import ArtifactRef
 
 
 class Evidence(BaseModel):
@@ -34,6 +35,7 @@ class AuditResult(BaseModel):
     absolute_score: float = 0.0
     evidence_ids: list[UUID] = Field(default_factory=list)
     evidence: list[Evidence] = Field(default_factory=list)
+    artifact_refs: list[ArtifactRef] = Field(default_factory=list)
     rules_passed: int = 0
     rules_failed: int = 0
     execution_time_s: float = 0.0

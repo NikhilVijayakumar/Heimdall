@@ -3,7 +3,9 @@ domain: testing
 scope: document
 kind: semantic
 
-description: "Semantic evaluation of testing strategy, coverage intent, and validation completeness."
+description: >
+  Semantic evaluation of testing philosophy, validation strategy, test design,
+  confidence in correctness, and overall testing maturity.
 
 metadata_fields:
   - model_identifier
@@ -18,16 +20,55 @@ ensemble:
     - gemini-1.5-pro
     - gpt-4o
 
+evaluation_principles:
+  - Evaluate testing strategy rather than raw test quantity.
+  - Evaluate only observable evidence.
+  - Do not assume unimplemented testing practices.
+  - Consider the project scope and hackathon constraints.
+  - Reward meaningful validation over exhaustive coverage.
+  - Focus on confidence provided by the testing approach.
+
 prompt_template: |
-  Analyze the test files, test naming conventions, and README references to testing.
-  Does the team demonstrate a thoughtful testing strategy beyond trivial smoke tests?
-  Are edge cases and failure modes considered?
-  Is there evidence of integration tests or validation of the core ML/AI pipeline in addition to unit tests?
-  Provide a score out of 100 based on the depth and intent of the testing approach.
+  Analyze the repository's testing approach, validation strategy, and quality
+  assurance practices.
+
+  Evaluate the overall testing maturity of the project rather than counting
+  individual test cases.
+
+  Consider:
+
+  - Whether the testing strategy appropriately validates the implemented solution.
+  - Whether critical application workflows are covered.
+  - Whether edge cases, error conditions, and failure scenarios are considered.
+  - Whether unit, integration, and end-to-end testing are used where appropriate.
+  - Whether AI/ML models, data processing, or prediction pipelines include meaningful validation.
+  - Whether test organization, naming, and structure improve maintainability.
+  - Whether automated testing contributes confidence to future development.
+  - Whether testing demonstrates engineering discipline appropriate for a hackathon project.
+
+  Do not reward unnecessary test quantity.
+  Evaluate the effectiveness, completeness, and intent of the testing strategy.
+
+  Provide:
+
+  - Overall testing score (0-100)
+  - Testing strengths
+  - Testing weaknesses
+  - Recommendations for improvement
+  - Supporting evidence from the repository
 
 evidence_requirements:
   - type: json
     schema:
-      score: number
+      overall_score: number
       reasoning: string
       evidence: string
+
+      strengths:
+        - string
+
+      weaknesses:
+        - string
+
+      recommendations:
+        - string

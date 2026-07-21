@@ -17,8 +17,16 @@ from heimdall.sdk.subprocess_runner import SubprocessRunner
 
 HIGH_ENTROPY_THRESHOLD = 4.0
 SECRET_PATTERNS = [
-    (re.compile(r"(?i)(?:api[_-]?key|apikey)\s*[=:]\s*['\"]?([a-zA-Z0-9_\-]{16,})['\"]?"), "API key"),
-    (re.compile(r"(?i)(?:secret|token|password|passwd|pwd)\s*[=:]\s*['\"]?([a-zA-Z0-9_\-\.]{8,})['\"]?"), "Secret/Token"),
+    (
+        re.compile(r"(?i)(?:api[_-]?key|apikey)\s*[=:]\s*['\"]?([a-zA-Z0-9_\-]{16,})['\"]?"),
+        "API key",
+    ),
+    (
+        re.compile(
+            r"(?i)(?:secret|token|password|passwd|pwd)\s*[=:]\s*['\"]?([a-zA-Z0-9_\-\.]{8,})['\"]?"
+        ),
+        "Secret/Token",
+    ),
     (re.compile(r"-----BEGIN (?:RSA |EC )?PRIVATE KEY-----"), "Private key"),
     (re.compile(r"(?i)ghp_[a-zA-Z0-9]{36}"), "GitHub token"),
     (re.compile(r"(?i)sk-[a-zA-Z0-9]{32,}"), "OpenAI/Stripe key"),
@@ -52,7 +60,9 @@ class SecurityPlugin(BasePlugin):
         repo_data = session.repositories.get(repo_key, {})
         ws_data = repo_data.get("workspace")
         if not ws_data:
-            return AuditResult(plugin="security", version="0.1.0", pillar="security", absolute_score=0.0)
+            return AuditResult(
+                plugin="security", version="0.1.0", pillar="security", absolute_score=0.0
+            )
         ws_path = Path(str(ws_data)) if isinstance(ws_data, str) else Path("/tmp")
         artifacts_dir = ws_path / "artifacts"
 
@@ -86,14 +96,22 @@ class SecurityPlugin(BasePlugin):
             absolute_score=absolute,
             evidence=ev,
             evidence_ids=[e.evidence_id for e in ev],
-            rules_passed=sum(1 for s in [secrets_score, bandit_score, dep_score, license_score] if s >= 0.5),
-            rules_failed=sum(1 for s in [secrets_score, bandit_score, dep_score, license_score] if s < 0.5),
+            rules_passed=sum(
+                1 for s in [secrets_score, bandit_score, dep_score, license_score] if s >= 0.5
+            ),
+            rules_failed=sum(
+                1 for s in [secrets_score, bandit_score, dep_score, license_score] if s < 0.5
+            ),
         )
 
     def _check_secrets(self, ws_path: Path) -> float:
         assert self._evidence is not None
         findings: list[dict[str, object]] = []
-        py_files = list(ws_path.rglob("*.py")) + list(ws_path.rglob("*.cfg")) + list(ws_path.rglob("*.ini"))
+        py_files = (
+            list(ws_path.rglob("*.py"))
+            + list(ws_path.rglob("*.cfg"))
+            + list(ws_path.rglob("*.ini"))
+        )
 
         for pf in py_files:
             try:
@@ -108,7 +126,9 @@ class SecurityPlugin(BasePlugin):
                         entropy = self._shannon_entropy(m if isinstance(m, str) else m[0])
                         if entropy >= HIGH_ENTROPY_THRESHOLD:
                             rel_path = pf.relative_to(ws_path)
-                            findings.append({"file": str(rel_path), "type": label, "entropy": round(entropy, 2)})
+                            findings.append(
+                                {"file": str(rel_path), "type": label, "entropy": round(entropy, 2)}
+                            )
 
         if findings:
             for f in findings:
@@ -159,7 +179,9 @@ class SecurityPlugin(BasePlugin):
                 if r.get("issue_severity") in ("HIGH", "MEDIUM"):
                     self._evidence.finding(
                         message=f"bandit [{r.get('issue_severity')}] {r.get('issue_text', '')} in {r.get('filename', '')}",
-                        severity=Severity.error if r.get("issue_severity") == "HIGH" else Severity.warning,
+                        severity=Severity.error
+                        if r.get("issue_severity") == "HIGH"
+                        else Severity.warning,
                         category="bandit",
                         recommendation=r.get("recommendation"),
                     )
@@ -168,7 +190,10 @@ class SecurityPlugin(BasePlugin):
             report_path.parent.mkdir(parents=True, exist_ok=True)
             report_path.write_text(json.dumps(data, indent=2))
             self._artifacts.collect(
-                report_path, name="bandit_report", type=ArtifactType.json, description="Bandit SAST report",
+                report_path,
+                name="bandit_report",
+                type=ArtifactType.json,
+                description="Bandit SAST report",
             )
 
             if high == 0 and medium == 0:
@@ -184,7 +209,9 @@ class SecurityPlugin(BasePlugin):
         assert self._evidence is not None
         assert self._runner is not None
         assert self._scanner is not None
-        req_files = self._scanner.manifest("requirements.txt", "Pipfile", "Pipfile.lock", "pyproject.toml", "poetry.lock")
+        req_files = self._scanner.manifest(
+            "requirements.txt", "Pipfile", "Pipfile.lock", "pyproject.toml", "poetry.lock"
+        )
         if not req_files:
             self._evidence.log("No dependency files found to scan", category="dependencies")
             return 0.5
@@ -201,7 +228,11 @@ class SecurityPlugin(BasePlugin):
                 self._evidence.log("pip-audit not available", category="dependencies")
                 return 0.3
 
-            vulns = [line for line in result.stdout.splitlines() if "vulnerability" in line.lower() or "CVE-" in line]
+            vulns = [
+                line
+                for line in result.stdout.splitlines()
+                if "vulnerability" in line.lower() or "CVE-" in line
+            ]
             if not vulns:
                 self._evidence.log("No known vulnerabilities detected", category="dependencies")
                 return 1.0
@@ -221,7 +252,9 @@ class SecurityPlugin(BasePlugin):
         assert self._evidence is not None
         assert self._runner is not None
         assert self._scanner is not None
-        req_files = self._scanner.manifest("requirements.txt", "Pipfile", "Pipfile.lock", "pyproject.toml")
+        req_files = self._scanner.manifest(
+            "requirements.txt", "Pipfile", "Pipfile.lock", "pyproject.toml"
+        )
         if not req_files:
             return 0.0
 

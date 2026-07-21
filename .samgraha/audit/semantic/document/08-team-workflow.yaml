@@ -3,7 +3,9 @@ domain: team-workflow
 scope: document
 kind: semantic
 
-description: "Semantic evaluation of team self-organization, reliability, speed, and clean structuring."
+description: >
+  Semantic evaluation of collaboration maturity, engineering coordination,
+  and overall development workflow quality.
 
 metadata_fields:
   - model_identifier
@@ -18,18 +20,53 @@ ensemble:
     - gemini-1.5-pro
     - gpt-4o
 
+evaluation_principles:
+  - Evaluate collaboration quality rather than repository statistics.
+  - Evaluate only observable evidence.
+  - Do not infer team practices without supporting evidence.
+  - Consider the scope and duration of a hackathon project.
+  - Focus on engineering coordination and workflow maturity.
+
 prompt_template: |
-  Analyze the README.md, commit history, and project structure.
-  Evaluate three things explicitly:
-  (1) Reliability — does the project run without manual intervention, are dependencies pinned and reproducible;
-  (2) Speed — is there evidence the team worked efficiently (steady commit cadence rather than one late burst);
-  (3) Clean structuring — is the codebase organized into clear separations (data collection, model training, API serving) rather than one monolithic script.
-  Did the team divide tasks smoothly, and is there evidence of peer-reviewed pull requests rather than one person doing all the work?
-  Score based on all three dimensions.
+  Analyze the repository, project organization, and available development
+  artifacts.
+
+  Evaluate the overall engineering workflow demonstrated by the project.
+
+  Consider:
+
+  - Whether responsibilities appear logically separated across the project.
+  - Whether the repository organization supports collaborative development.
+  - Whether engineering decisions appear coordinated and consistent.
+  - Whether documentation and project structure facilitate team collaboration.
+  - Whether the workflow demonstrates maintainability for future contributors.
+  - Whether development practices reflect good engineering discipline appropriate
+    for a hackathon project.
+
+  Do not evaluate commit counts, commit cadence, pull requests,
+  contributor statistics, or branching strategy, as these are evaluated by
+  deterministic audits.
+
+  Provide:
+
+  - Overall workflow score (0-100)
+  - Workflow strengths
+  - Workflow weaknesses
+  - Recommendations for improvement
+  - Supporting evidence from the repository
 
 evidence_requirements:
   - type: json
     schema:
-      score: number
+      overall_score: number
       reasoning: string
       evidence: string
+
+      strengths:
+        - string
+
+      weaknesses:
+        - string
+
+      recommendations:
+        - string

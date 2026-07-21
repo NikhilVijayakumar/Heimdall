@@ -5,7 +5,8 @@ inputs:
   deterministic: calculation/deterministic/document/09-data-quality.yaml
   semantic: calculation/semantic/ensemble/09-data-quality.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 0.00
+  semantic: 1.00
+weight_rationale: "Fully semantic: judging whether data sourcing/documentation is trustworthy requires LLM interpretation, not just file-presence checks."
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

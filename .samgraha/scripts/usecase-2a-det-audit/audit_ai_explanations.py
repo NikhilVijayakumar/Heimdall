@@ -33,7 +33,18 @@ def run_ai_explanations_audit(repo_path):
         "prompt_file_count": 0,
         "ai_config_detected": False,
         "api_key_env_refs": [],
+        "readme_text": "",
     }
+
+    for readme_name in ("README.md", "README.rst", "README.txt", "README"):
+        readme_path = os.path.join(repo_path, readme_name)
+        if os.path.isfile(readme_path):
+            try:
+                with open(readme_path, "r", encoding="utf-8", errors="ignore") as f:
+                    result["readme_text"] = f.read()
+            except OSError:
+                pass
+            break
 
     # 1. Scan dependency files for LLM-related packages
     dep_files = []

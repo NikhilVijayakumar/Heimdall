@@ -177,8 +177,11 @@ def fetch_summary_data(conn, participant_id, domain_name, domain_stats, adjusted
             "final_domain_score": final_domain_score,
         },
         "global_stats": {
-            "mean": round(ds.get("global_mean", 0), 2),
-            "stdev": round(ds.get("global_stdev", 0), 2),
+            # Median/MAD, not mean/stdev -- the Z-score bonus below is a
+            # robust (MAD-based) Z-score, so the displayed spread must match
+            # the statistic it was actually computed from.
+            "median": round(ds.get("global_median", 0), 2),
+            "mad": round(ds.get("global_mad", 0), 2),
         },
         "team_stats": {
             "z_score": round(team_adj.get("z_score", 0), 4),
@@ -193,10 +196,12 @@ def fetch_leaderboard_data(conn, results, domain_stats, weights_cfg):
     """
     teams = []
     for r in results:
-        # Build domain scores dict
+        # Build domain scores dict. domain_details (from leaderboard.py) is
+        # keyed by the hyphenated-numbered dir name ("08-team-workflow"), not
+        # the underscored domain name ("team_workflow") -- map through DOMAINS.
         scores = {}
-        for d in DOMAIN_NAMES:
-            scores[d] = r.get("domain_details", {}).get(d, {}).get("adjusted_score", 0)
+        for dir_name, d in zip(DOMAINS, DOMAIN_NAMES):
+            scores[d] = r.get("domain_details", {}).get(dir_name, {}).get("adjusted_score", 0)
         teams.append({
             "rank": r["rank"],
             "repo_name": r["team"],
@@ -208,8 +213,8 @@ def fetch_leaderboard_data(conn, results, domain_stats, weights_cfg):
     for d in DOMAIN_NAMES:
         ds = domain_stats.get(d, {})
         global_stats[d] = {
-            "mean": round(ds.get("global_mean", 0), 2),
-            "stdev": round(ds.get("global_stdev", 0), 2),
+            "median": round(ds.get("global_median", 0), 2),
+            "mad": round(ds.get("global_mad", 0), 2),
         }
 
     return {
@@ -383,15 +388,18 @@ def build_chart_spec(conn, results, domain_stats, adjusted_scores, weights_cfg):
     for dir_name, domain_name in zip(DOMAINS, DOMAIN_NAMES):
         det_w, sem_w = domain_weights[domain_name]
 
-        # Global stats for this domain
+        # Global stats for this domain (median/MAD -- matches the robust
+        # Z-score basis, not plain mean/stdev)
         ds = domain_stats.get(domain_name, {})
-        global_mean = ds.get("global_mean", 0)
-        global_stdev = ds.get("global_stdev", 0)
+        global_median = ds.get("global_median", 0)
+        global_mad = ds.get("global_mad", 0)
 
         # Rank distribution — once per domain (shared across all teams)
+        # domain_details (from leaderboard.py) is keyed by the hyphenated-
+        # numbered dir_name ("08-team-workflow"), not domain_name.
         teams_data = []
         for r in results:
-            score = r.get("domain_details", {}).get(domain_name, {}).get("adjusted_score", 0)
+            score = r.get("domain_details", {}).get(dir_name, {}).get("adjusted_score", 0)
             teams_data.append({"team": r["team"], "score": score})
         spec["rank_charts"][domain_name] = {"teams_data": teams_data}
 
@@ -402,8 +410,8 @@ def build_chart_spec(conn, results, domain_stats, adjusted_scores, weights_cfg):
             chart_key = f"{tname}_{domain_name}"
 
             dc = {
-                "global_mean": global_mean,
-                "global_stdev": global_stdev,
+                "global_median": global_median,
+                "global_mad": global_mad,
                 "det_weight": det_w,
                 "sem_weight": sem_w,
             }

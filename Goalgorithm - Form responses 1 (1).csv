@@ -1,0 +1,6 @@
+Timestamp,Presentation Oreder,Time slot,Team,Team Leader,Team Name,Git repo: HTTPS,Git repo: SSH
+16/06/2026 11:53:55,2,11.30 - 12.00 am,Team A,Justin Thomas,Paul Neerali,https://gitlab.opentrends.net/justinthomask/paul-neerali-engine.git,git@gitlab.opentrends.net:justinthomask/paul-neerali-engine.git
+16/06/2026 11:17:03,1,11.00 - 11.30 am,Team B,Vishnu R Menon ,Goal GPT ,https://github.com/ckr-11/goalGPT,git@github.com:ckr-11/goalGPT.git
+15/06/2026 17:51:43,5,02.30 - 03.00 pm,Team C,Sarath CR,SoccerSense,https://gitlab.opentrends.net/sheejac/football_ai_prediction.git,git@gitlab.opentrends.net:sheejac/football_ai_prediction.git
+15/06/2026 18:40:49,3,12.00 - 12.30 am,Team D,Sreedarsh CP,Goal Jyolsyan,https://gitlab.opentrends.net/karthikac/goaljolsyan.git,git@gitlab.opentrends.net:karthikac/goaljolsyan.git
+16/06/2026 11:39:53,4,02.00 - 02.30 pm,Team E,Sreerag C R,BOL,https://gitlab.opentrends.net/rijoc/bol.git,git@gitlab.opentrends.net:rijoc/bol.git

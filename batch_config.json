@@ -4,31 +4,31 @@
   "cache_dir": "./heimdall_cache",
   "repositories": [
     {
-      "url": "https://gitlab.opentrends.net/justinthomask/paul-neerali-engine.git",
+      "url": "git@gitlab.opentrends.net:justinthomask/paul-neerali-engine.git",
       "team": "Team A",
       "name": "Paul Neerali",
       "leader": "Justin Thomas"
     },
     {
-      "url": "https://github.com/ckr-11/goalGPT",
+      "url": "git@github.com:ckr-11/goalGPT.git",
       "team": "Team B",
       "name": "Goal GPT",
       "leader": "Vishnu R Menon"
     },
     {
-      "url": "https://gitlab.opentrends.net/sheejac/football_ai_prediction.git",
+      "url": "git@gitlab.opentrends.net:sheejac/football_ai_prediction.git",
       "team": "Team C",
       "name": "SoccerSense",
       "leader": "Sarath CR"
     },
     {
-      "url": "https://gitlab.opentrends.net/karthikac/goaljolsyan.git",
+      "url": "git@gitlab.opentrends.net:karthikac/goaljolsyan.git",
       "team": "Team D",
       "name": "Goal Jyolsyan",
       "leader": "Sreedarsh CP"
     },
     {
-      "url": "https://gitlab.opentrends.net/rijoc/bol.git",
+      "url": "git@gitlab.opentrends.net:rijoc/bol.git",
       "team": "Team E",
       "name": "BOL",
       "leader": "Sreerag C R"

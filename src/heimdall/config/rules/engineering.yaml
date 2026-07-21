@@ -1,0 +1,48 @@
+rules:
+  - id: engineering.complexity
+    description: Cyclomatic complexity is acceptable (MI >= 50)
+    weight: 25.0
+    metric_ref: engineering.complexity
+    operator: ">="
+    target_value: 50
+    evidence_category: complexity
+
+  - id: engineering.dead_code
+    description: No dead code detected
+    weight: 15.0
+    metric_ref: engineering.dead_code
+    operator: not_exists
+    target_value: 0
+    evidence_category: dead_code
+
+  - id: engineering.type_hints
+    description: Type hints are used throughout the codebase
+    weight: 10.0
+    metric_ref: engineering.type_hints
+    operator: ">="
+    target_value: 10
+    evidence_category: type_hints
+
+  - id: engineering.lint
+    description: Lint score is above threshold
+    weight: 20.0
+    metric_ref: engineering.lint
+    operator: ">="
+    target_value: 60
+    evidence_category: lint
+
+  - id: engineering.duplication
+    description: No significant code duplication
+    weight: 15.0
+    metric_ref: engineering.duplication
+    operator: not_exists
+    target_value: 0
+    evidence_category: duplication
+
+  - id: engineering.maintainability
+    description: Maintainability index is acceptable
+    weight: 15.0
+    metric_ref: engineering.maintainability
+    operator: ">="
+    target_value: 50
+    evidence_category: maintainability

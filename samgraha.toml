@@ -4,6 +4,7 @@ id = "Heimdall"
 name = "Heimdall"
 uuid = "54fd704f-d88a-4944-a516-a3bc965dc046"
 source_exclude = []
+kind = "repository"
 
 [repository.documentation]
 root_dir = "${SAMGRAHA_DOCS_DIR}"
@@ -21,6 +22,9 @@ domain = [
     "external-context",
 ]
 domain_exclusion = []
+standard_system = "python_hackathon"
+
+[repository.documentation.script_overrides]
 
 [repository.ignore]
 patterns = [
@@ -33,6 +37,8 @@ patterns = [
     "Idea.md",
 ]
 
+[repository.documentation.check_overrides]
+
 [repository.implementation]
 dir = "${SAMGRAHA_IMPLEMENTATION_DIR}"
 
@@ -44,6 +50,9 @@ batch_size = 100
 [compilation.documentation]
 standards = []
 
+[repository.scripts]
+dir = "scripts"
+
 [resolver]
 metadata_cache = true
 metadata_ttl = "24h"
@@ -51,9 +60,13 @@ knowledge_ttl = "720h"
 auto_refresh = true
 registry_type = "file"
 
+[repository.tests]
+dir = "tests"
+
 [knowledge]
 dependencies = []
 interests = []
+root = "system"
 
 [ai]
 
@@ -69,3 +82,4 @@ color = true
 
 [report]
 dir = "${SAMGRAHA_REPORT_DIR}"
+json = false

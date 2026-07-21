@@ -14,8 +14,7 @@ if TYPE_CHECKING:
 
 
 class PluginRunner(Protocol):
-    def __call__(self, plugin_name: str, timeout: int = 300) -> AuditResult:
-        ...
+    def __call__(self, plugin_name: str, timeout: int = 300) -> AuditResult: ...
 
 
 class TimeoutError(Exception):
@@ -58,7 +57,7 @@ class GraphExecutor:
                         self._evidence_store.add_batch(r.evidence)
             if self._artifact_store is not None:
                 for r in layer_results.values():
-                    if isinstance(r, AuditResult) and getattr(r, 'artifact_refs', None):
+                    if isinstance(r, AuditResult) and r.artifact_refs:
                         for ref in r.artifact_refs:
                             self._artifact_store.refs.append(ref)
 
@@ -93,8 +92,7 @@ class GraphExecutor:
 
         with ThreadPoolExecutor(max_workers=self._max_parallel) as pool:
             fut_to_node = {
-                pool.submit(self._run_with_timeout, node_id): node_id
-                for node_id in layer.nodes
+                pool.submit(self._run_with_timeout, node_id): node_id for node_id in layer.nodes
             }
             for future in as_completed(fut_to_node):
                 node_id = fut_to_node[future]
@@ -102,19 +100,13 @@ class GraphExecutor:
                     result = future.result(timeout=600)
                     results[node_id] = result
                 except TimeoutError:
-                    results[node_id] = ExecutorError(
-                        f"Plugin '{node_id}' timed out"
-                    )
+                    results[node_id] = ExecutorError(f"Plugin '{node_id}' timed out")
                 except Exception as e:
-                    results[node_id] = ExecutorError(
-                        f"Plugin '{node_id}' crashed: {e}"
-                    )
+                    results[node_id] = ExecutorError(f"Plugin '{node_id}' crashed: {e}")
 
         return results
 
-    def _run_sequential(
-        self, node_id: str, timeout: int = 300
-    ) -> AuditResult | ExecutorError:
+    def _run_sequential(self, node_id: str, timeout: int = 300) -> AuditResult | ExecutorError:
         timed_out = Event()
 
         def handler(_signum: int, _frame: Any) -> None:  # noqa: ANN401

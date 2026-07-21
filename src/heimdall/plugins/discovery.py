@@ -17,17 +17,19 @@ class DiscoveryScanner:
                 continue
             self._check_file(path, cm)
 
-        cm.general = any([
-            cm.python,
-            cm.node,
-            cm.java,
-            cm.rust,
-            cm.docker,
-            cm.kubernetes,
-            cm.terraform,
-            cm.github_actions,
-            cm.pytest,
-        ])
+        cm.general = any(
+            [
+                cm.python,
+                cm.node,
+                cm.java,
+                cm.rust,
+                cm.docker,
+                cm.kubernetes,
+                cm.terraform,
+                cm.github_actions,
+                cm.pytest,
+            ]
+        )
         return cm
 
     def _check_file(self, path: Path, cm: CapabilityMap) -> None:
@@ -81,7 +83,13 @@ class DiscoveryScanner:
             if not cm.kubernetes:
                 try:
                     text = path.read_text(encoding="utf-8", errors="ignore")[:2000]
-                    for keyword in ("kind: Deployment", "kind: Service", "kind: Pod", "kind: Ingress", "apiVersion: apps/v1"):
+                    for keyword in (
+                        "kind: Deployment",
+                        "kind: Service",
+                        "kind: Pod",
+                        "kind: Ingress",
+                        "apiVersion: apps/v1",
+                    ):
                         if keyword in text:
                             cm.kubernetes = True
                             break

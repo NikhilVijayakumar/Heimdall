@@ -3,7 +3,9 @@ domain: security
 scope: document
 kind: semantic
 
-description: "Semantic evaluation of secure engineering practices, threat awareness, and safe handling of credentials."
+description: >
+  Semantic evaluation of secure engineering practices, security awareness,
+  defensive design, and overall security maturity.
 
 metadata_fields:
   - model_identifier
@@ -18,16 +20,57 @@ ensemble:
     - gemini-1.5-pro
     - gpt-4o
 
+evaluation_principles:
+  - Evaluate security awareness rather than vulnerability count.
+  - Evaluate only observable evidence.
+  - Do not assume undocumented security controls.
+  - Consider the project scope and hackathon constraints.
+  - Reward secure engineering decisions and defensive programming.
+  - Focus on overall security maturity rather than isolated issues.
+
 prompt_template: |
-  Analyze the repository for security awareness and safe engineering practices.
-  Does the README or code demonstrate awareness of common security risks (e.g. injection, secrets leakage)?
-  Are environment variables or secrets vaults used appropriately instead of hardcoded values?
-  Does the team show evidence of dependency vulnerability awareness?
-  Provide a score out of 100 based on the overall security posture of the project.
+  Analyze the repository for secure engineering practices and overall security
+  maturity.
+
+  Evaluate the project's security posture based on observable implementation
+  and documentation.
+
+  Consider:
+
+  - Whether sensitive information is handled appropriately.
+  - Whether secrets, credentials, API keys, or tokens are managed securely.
+  - Whether configuration separates sensitive values from source code.
+  - Whether input validation and defensive programming practices are evident.
+  - Whether authentication and authorization mechanisms are appropriately designed, where applicable.
+  - Whether dependency usage demonstrates awareness of security risks.
+  - Whether error handling avoids exposing unnecessary implementation details.
+  - Whether documentation reflects awareness of common security considerations.
+  - Whether the overall architecture demonstrates secure engineering practices appropriate for a hackathon project.
+
+  Do not evaluate purely on the absence of known vulnerabilities.
+  Instead, evaluate the team's demonstrated security awareness, engineering
+  decisions, and overall security maturity.
+
+  Provide:
+
+  - Overall security score (0-100)
+  - Security strengths
+  - Security weaknesses
+  - Recommendations for improvement
+  - Supporting evidence from the repository
 
 evidence_requirements:
   - type: json
     schema:
-      score: number
+      overall_score: number
       reasoning: string
       evidence: string
+
+      strengths:
+        - string
+
+      weaknesses:
+        - string
+
+      recommendations:
+        - string

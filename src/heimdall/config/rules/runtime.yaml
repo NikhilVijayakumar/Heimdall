@@ -1,0 +1,40 @@
+rules:
+  - id: runtime.cold_start
+    description: Cold start time is acceptable
+    weight: 25.0
+    metric_ref: runtime.cold_start
+    operator: ">="
+    target_value: 50
+    evidence_category: cold_start
+
+  - id: runtime.inference
+    description: Inference latency is within limits
+    weight: 25.0
+    metric_ref: runtime.inference
+    operator: ">="
+    target_value: 50
+    evidence_category: inference
+
+  - id: runtime.memory
+    description: Memory usage is within acceptable limits
+    weight: 20.0
+    metric_ref: runtime.memory
+    operator: ">="
+    target_value: 50
+    evidence_category: memory
+
+  - id: runtime.cpu
+    description: CPU performance is adequate
+    weight: 15.0
+    metric_ref: runtime.cpu
+    operator: ">="
+    target_value: 50
+    evidence_category: cpu
+
+  - id: runtime.gpu
+    description: GPU utilization is optimized
+    weight: 15.0
+    metric_ref: runtime.gpu
+    operator: exists
+    target_value: 0
+    evidence_category: gpu

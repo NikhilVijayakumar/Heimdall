@@ -1,0 +1,24 @@
+name: security
+display_name: Security-Focused Audit Profile
+version: 0.1.0
+description: Focused audit profile for security-critical codebase evaluation.
+extends: default
+bonus_cap: 0.0
+ranking_normalization: 0.0
+enabled_plugins:
+  - discovery
+  - security
+  - documentation
+disabled_plugins:
+  - engineering
+  - testing
+  - infrastructure
+  - mlops
+  - runtime
+weights:
+  security: 70.0
+  documentation: 30.0
+output_formats:
+  - markdown
+  - json
+  - html

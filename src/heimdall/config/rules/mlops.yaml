@@ -1,0 +1,24 @@
+rules:
+  - id: mlops.mlflow
+    description: MLflow tracking is configured
+    weight: 35.0
+    metric_ref: mlops.mlflow
+    operator: exists
+    target_value: 0
+    evidence_category: mlflow
+
+  - id: mlops.dvc
+    description: DVC data versioning is configured
+    weight: 30.0
+    metric_ref: mlops.dvc
+    operator: exists
+    target_value: 0
+    evidence_category: dvc
+
+  - id: mlops.model_registry
+    description: Model registry is configured
+    weight: 35.0
+    metric_ref: mlops.model_registry
+    operator: exists
+    target_value: 0
+    evidence_category: model_registry

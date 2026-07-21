@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heimdall Audit Report</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 960px; margin: 0 auto; padding: 2em; color: #333; }
+  h1 { border-bottom: 2px solid #4a90d9; padding-bottom: 0.3em; }
+  h2 { color: #4a90d9; margin-top: 1.5em; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th, td { border: 1px solid #ddd; padding: 0.5em; text-align: left; }
+  th { background: #4a90d9; color: #fff; }
+  tr:nth-child(even) { background: #f5f8fc; }
+  .pos-1 { background: #ffd700; font-weight: bold; }
+  .pos-2 { background: #c0c0c0; }
+  .pos-3 { background: #cd7f32; }
+  .stat-card { display: inline-block; margin: 0.5em; padding: 1em; background: #f0f4f8; border-radius: 6px; min-width: 180px; }
+  .stat-card dt { font-size: 0.85em; color: #666; }
+  .stat-card dd { font-size: 1.4em; font-weight: bold; margin: 0; color: #4a90d9; }
+  .meta { color: #666; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<h1>Heimdall Audit Report</h1>
+<p class="meta">
+  <strong>Session:</strong> <code>{{ session_id }}</code><br>
+  <strong>Mode:</strong> {{ mode }}<br>
+  <strong>Profile:</strong> {{ profile }}<br>
+  <strong>Duration:</strong> {{ "%.2f"|format(duration_s) }}s<br>
+  <strong>Teams:</strong> {{ repo_count }}
+</p>
+
+{% if rankings %}
+<h2>Leaderboard</h2>
+<table>
+  <thead><tr><th>#</th><th>Repository</th><th>Technical Score</th><th>Base Score</th><th>Total Bonus</th></tr></thead>
+  <tbody>
+  {% for rank in rankings %}
+    <tr class="pos-{{ rank.final_position }}">
+      <td>{{ rank.final_position }}</td>
+      <td>{{ rank.repo_name }}</td>
+      <td>{{ "%.2f"|format(rank.technical_score) }}</td>
+      <td>{{ "%.2f"|format(rank.total_absolute) }}</td>
+      <td>{{ "%+.2f"|format(rank.total_bonus) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No rankings available.</p>
+{% endif %}
+
+{% if statistics %}
+<h2>Pillar Statistics</h2>
+{% for pillar_name, stats in statistics.items() %}
+  <h3>{{ pillar_name|title }}</h3>
+  <dl class="stat-card"><dt>Mean</dt><dd>{{ "%.2f"|format(stats.mean) }}</dd></dl>
+  <dl class="stat-card"><dt>Median</dt><dd>{{ "%.2f"|format(stats.median) }}</dd></dl>
+  <dl class="stat-card"><dt>MAD</dt><dd>{{ "%.2f"|format(stats.mad) }}</dd></dl>
+{% endfor %}
+{% else %}
+<p>No statistics available.</p>
+{% endif %}
+</body>
+</html>

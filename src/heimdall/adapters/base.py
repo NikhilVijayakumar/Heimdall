@@ -23,16 +23,13 @@ class RepositorySource(ABC):
     source_uri: str
 
     @abstractmethod
-    def prepare(self, target_dir: Path) -> SourceMetadata:
-        ...
+    def prepare(self, target_dir: Path) -> SourceMetadata: ...
 
     @abstractmethod
-    def metadata(self) -> dict[str, object]:
-        ...
+    def metadata(self) -> dict[str, object]: ...
 
     @abstractmethod
-    def cleanup(self) -> None:
-        ...
+    def cleanup(self) -> None: ...
 
     def validate_target(self, target_dir: Path) -> None:
         if target_dir.exists():

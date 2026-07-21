@@ -1,0 +1,22 @@
+name: hackathon
+display_name: Hackathon Audit Profile
+version: 0.1.0
+description: Lightweight profile for rapid hackathon project evaluation.
+extends: default
+bonus_cap: 0.15
+ranking_normalization: 15.0
+timeout_multiplier: 0.5
+enabled_plugins:
+  - discovery
+  - engineering
+  - testing
+  - documentation
+  - security
+weights:
+  engineering: 30.0
+  testing: 25.0
+  documentation: 25.0
+  security: 20.0
+output_formats:
+  - markdown
+  - json

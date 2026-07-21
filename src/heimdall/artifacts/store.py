@@ -1,6 +1,6 @@
 from __future__ import annotations
-from typing import List
 
+import builtins
 import shutil
 from pathlib import Path
 
@@ -12,9 +12,17 @@ from heimdall.models.reporting import ArtifactRef
 
 class ArtifactStore(BaseModel):
     artifacts_dir: Path
-    refs: List[ArtifactRef] = Field(default_factory=list)
+    refs: builtins.list[ArtifactRef] = Field(default_factory=list)
 
-    def store(self, name: str, data: bytes | Path, /, type: ArtifactType, source_plugin: str, description: str = "") -> ArtifactRef:
+    def store(
+        self,
+        name: str,
+        data: bytes | Path,
+        /,
+        type: ArtifactType,
+        source_plugin: str,
+        description: str = "",
+    ) -> ArtifactRef:
         self.artifacts_dir.mkdir(parents=True, exist_ok=True)
         dest = self.artifacts_dir / name
         if isinstance(data, bytes):
@@ -55,13 +63,13 @@ class ArtifactStore(BaseModel):
             raise FileNotFoundError(msg)
         return p
 
-    def list(self) -> 'List[ArtifactRef]':
+    def list(self) -> builtins.list[ArtifactRef]:
         return list(self.refs)
 
-    def list_by_plugin(self, plugin: str) -> 'List[ArtifactRef]':
+    def list_by_plugin(self, plugin: str) -> builtins.list[ArtifactRef]:
         return [r for r in self.refs if r.source_plugin == plugin]
 
-    def list_by_type(self, type: ArtifactType) -> 'List[ArtifactRef]':
+    def list_by_type(self, type: ArtifactType) -> builtins.list[ArtifactRef]:
         return [r for r in self.refs if r.type == type]
 
     def clear(self) -> None:

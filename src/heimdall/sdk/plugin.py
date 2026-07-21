@@ -11,8 +11,7 @@ class BasePlugin(ABC):
     metadata: PluginMetadata
 
     @abstractmethod
-    def execute(self, session: AuditSession) -> AuditResult:
-        ...
+    def execute(self, session: AuditSession) -> AuditResult: ...
 
     def on_init(self, _session: AuditSession) -> None:  # noqa: B027
         """Override to set up resources before validation."""
@@ -29,9 +28,7 @@ class BasePlugin(ABC):
     ) -> None:
         """Override to process results after execution."""
 
-    def on_error(
-        self, _session: AuditSession, _error: Exception
-    ) -> AuditResult:
+    def on_error(self, _session: AuditSession, _error: Exception) -> AuditResult:
         """Override to provide custom error fallback."""
         return AuditResult(
             plugin=self.metadata.name,
@@ -61,4 +58,3 @@ class BasePlugin(ABC):
             return self.on_error(session, e)
         finally:
             self.on_cleanup(session)
-

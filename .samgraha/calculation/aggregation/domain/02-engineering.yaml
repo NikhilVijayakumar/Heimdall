@@ -5,7 +5,8 @@ inputs:
   deterministic: calculation/deterministic/document/02-engineering.yaml
   semantic: calculation/semantic/ensemble/02-engineering.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 0.30
+  semantic: 0.70
+weight_rationale: "High semantic weight: code maintainability and design quality need qualitative LLM judgment beyond radon/mypy pass-fail thresholds."
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

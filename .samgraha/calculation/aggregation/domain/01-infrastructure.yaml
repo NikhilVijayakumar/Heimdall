@@ -5,7 +5,8 @@ inputs:
   deterministic: calculation/deterministic/document/01-infrastructure.yaml
   semantic: calculation/semantic/ensemble/01-infrastructure.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 0.70
+  semantic: 0.30
+weight_rationale: "High determinism: reproducible-environment checks (uv.lock, entrypoints, Dockerfile) are objectively verifiable; semantic judgment adds limited value here."
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

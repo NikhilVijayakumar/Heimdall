@@ -1,0 +1,22 @@
+name: research
+display_name: Research Project Audit Profile
+version: 0.1.0
+description: Profile for evaluating research and ML-focused repositories.
+extends: default
+bonus_cap: 0.1
+ranking_normalization: 10.0
+enabled_plugins:
+  - discovery
+  - engineering
+  - documentation
+  - mlops
+  - runtime
+weights:
+  engineering: 25.0
+  documentation: 20.0
+  mlops: 35.0
+  runtime: 20.0
+output_formats:
+  - markdown
+  - json
+  - html

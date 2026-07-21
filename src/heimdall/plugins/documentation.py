@@ -46,7 +46,9 @@ class DocumentationPlugin(BasePlugin):
         repo_data = session.repositories.get(repo_key, {})
         ws_data = repo_data.get("workspace")
         if not ws_data:
-            return AuditResult(plugin="documentation", version="0.1.0", pillar="documentation", absolute_score=0.0)
+            return AuditResult(
+                plugin="documentation", version="0.1.0", pillar="documentation", absolute_score=0.0
+            )
         ws_path = Path(str(ws_data)) if isinstance(ws_data, str) else Path("/tmp")
 
         self._scanner = FileScanner(ws_path)
@@ -202,6 +204,7 @@ class DocumentationPlugin(BasePlugin):
     def _check_external_link(self, url: str) -> bool | None:
         try:
             import urllib.request
+
             req = urllib.request.Request(url, method="HEAD")
             with urllib.request.urlopen(req, timeout=5) as resp:
                 status: int = resp.status

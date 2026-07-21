@@ -37,8 +37,6 @@ class PluginRegistry:
 
             for req in metadata.requires_plugins:
                 if req not in self._plugins:
-                    errors.append(
-                        f"Plugin '{metadata.name}' requires unknown plugin '{req}'"
-                    )
+                    errors.append(f"Plugin '{metadata.name}' requires unknown plugin '{req}'")
 
         return errors

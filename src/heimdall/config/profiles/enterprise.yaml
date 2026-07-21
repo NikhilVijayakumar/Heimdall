@@ -1,0 +1,26 @@
+name: enterprise
+display_name: Enterprise Audit Profile
+version: 0.1.0
+description: Comprehensive profile for enterprise-grade codebase evaluation.
+extends: default
+bonus_cap: 0.0
+ranking_normalization: 0.0
+timeout_multiplier: 2.0
+enabled_plugins:
+  - discovery
+  - engineering
+  - testing
+  - infrastructure
+  - documentation
+  - security
+weights:
+  engineering: 25.0
+  testing: 20.0
+  infrastructure: 20.0
+  documentation: 10.0
+  security: 25.0
+output_formats:
+  - markdown
+  - json
+  - html
+  - csv

@@ -143,7 +143,12 @@ class MLOpsPlugin(BasePlugin):
         try:
             result = self._runner.run(["dvc", "status"], timeout=30)
             if result.returncode == 0:
-                self._evidence.log("DVC pipeline is up to date" if "nothing to" in result.stdout.lower() else "DVC pipeline has changes", category="dvc")
+                self._evidence.log(
+                    "DVC pipeline is up to date"
+                    if "nothing to" in result.stdout.lower()
+                    else "DVC pipeline has changes",
+                    category="dvc",
+                )
             else:
                 self._evidence.log("DVC status check failed", category="dvc")
         except (FileNotFoundError, OSError):
@@ -153,7 +158,13 @@ class MLOpsPlugin(BasePlugin):
 
     def _check_model_registry(self, ws_path: Path) -> float:
         assert self._evidence is not None
-        registry_files = list(ws_path.rglob("*.pkl")) + list(ws_path.rglob("*.joblib")) + list(ws_path.rglob("*.pt")) + list(ws_path.rglob("*.h5")) + list(ws_path.rglob("*.onnx"))
+        registry_files = (
+            list(ws_path.rglob("*.pkl"))
+            + list(ws_path.rglob("*.joblib"))
+            + list(ws_path.rglob("*.pt"))
+            + list(ws_path.rglob("*.h5"))
+            + list(ws_path.rglob("*.onnx"))
+        )
         model_dir = ws_path / "models" if (ws_path / "models").is_dir() else None
 
         if not registry_files and model_dir is None:

@@ -136,9 +136,7 @@ class SandboxManager:
             sandbox.container_id,
         ]
         try:
-            result = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=10
-            )
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
         except subprocess.TimeoutExpired as e:
             msg = "Docker inspect timed out"
             raise SandboxError(msg) from e

@@ -3,8 +3,8 @@ domain: team-workflow
 scope: document
 kind: deterministic
 standard_version: "1.0"
-total_rules: 4
-total_weight: 3.5
+total_rules: 6
+total_weight: 6.0
 
 description: "Objective checks on the repository Git history, commit message quality, and GitFlow workflow practices."
 
@@ -26,7 +26,7 @@ rules:
     condition: "repository has commits from more than one author"
     message: "Only one contributor found; team collaboration cannot be objectively verified."
     severity: warning
-    weight: 1.0
+    weight: 0.5
     mandatory: false
     evidence:
       type: git_history
@@ -56,3 +56,27 @@ rules:
       type: git_history
       script: script/audit_git.py
       check: git_workflow.pull_request_evidence
+
+  - id: tw-005
+    description: "Healthy commit size distribution"
+    condition: "no more than 40% of recent commits are large (>150 lines changed), indicating incremental development rather than bulk dumps"
+    message: "Most work landed in oversized commits; history doesn't show incremental development."
+    severity: warning
+    weight: 1.5
+    mandatory: false
+    evidence:
+      type: git_history
+      script: script/audit_git.py
+      check: commit_size_analysis.healthy_commit_size
+
+  - id: tw-006
+    description: "Balanced contribution across team members"
+    condition: "no single author accounts for more than 80% of commits, when multiple authors exist"
+    message: "Commit history is dominated by a single contributor; work appears unevenly distributed."
+    severity: warning
+    weight: 1.5
+    mandatory: false
+    evidence:
+      type: git_history
+      script: script/audit_git.py
+      check: contributor_balance.balanced_contribution

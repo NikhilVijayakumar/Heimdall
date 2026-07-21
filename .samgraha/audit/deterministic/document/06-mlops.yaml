@@ -18,18 +18,18 @@ rules:
     mandatory: false
     evidence:
       type: file_presence
-      targets: [.dvc, dvc.yaml]
+      target: dvc_configured
 
   - id: mlp-002
-    severity: warning
-    weight: 1
     description: "MLflow configuration exists"
-    check:
-      file_globs:
-        - "mlruns/**"
-        - "mlflow.ini"
-        - "mlflow.yaml"
-        - "mlprojects/**"
+    condition: "repository contains mlruns/, mlflow.yaml, or mlprojects/"
+    message: "No MLflow configuration found."
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: file_presence
+      target: mlflow_configured
 
   - id: mlp-003
     description: "DVC pipeline has real stages, not an empty/placeholder file"

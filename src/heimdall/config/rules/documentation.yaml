@@ -1,0 +1,24 @@
+rules:
+  - id: documentation.required_docs
+    description: Required documentation files exist
+    weight: 35.0
+    metric_ref: documentation.required_docs
+    operator: exists
+    target_value: 0
+    evidence_category: required_docs
+
+  - id: documentation.readme
+    description: README is comprehensive and well-structured
+    weight: 35.0
+    metric_ref: documentation.readme
+    operator: ">="
+    target_value: 50
+    evidence_category: readme
+
+  - id: documentation.links
+    description: Documentation links are valid
+    weight: 30.0
+    metric_ref: documentation.links
+    operator: exists
+    target_value: 0
+    evidence_category: links

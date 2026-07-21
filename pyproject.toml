@@ -72,6 +72,7 @@ ignore_errors = true
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
+norecursedirs = ["test_fixtures"]
 python_files = ["test_*.py"]
 addopts = "-v --tb=short --strict-markers"
 timeout = 60

@@ -39,7 +39,12 @@ class InfrastructurePlugin(BasePlugin):
         repo_data = session.repositories.get(repo_key, {})
         ws_data = repo_data.get("workspace")
         if not ws_data:
-            return AuditResult(plugin="infrastructure", version="0.1.0", pillar="infrastructure", absolute_score=0.0)
+            return AuditResult(
+                plugin="infrastructure",
+                version="0.1.0",
+                pillar="infrastructure",
+                absolute_score=0.0,
+            )
         ws_path = Path(str(ws_data)) if isinstance(ws_data, str) else Path("/tmp")
 
         self._scanner = FileScanner(ws_path)
@@ -71,8 +76,12 @@ class InfrastructurePlugin(BasePlugin):
             absolute_score=absolute,
             evidence=ev,
             evidence_ids=[e.evidence_id for e in ev],
-            rules_passed=sum(1 for s in [docker_score, compose_score, gpu_score, k8s_score] if s >= 0.5),
-            rules_failed=sum(1 for s in [docker_score, compose_score, gpu_score, k8s_score] if s < 0.5),
+            rules_passed=sum(
+                1 for s in [docker_score, compose_score, gpu_score, k8s_score] if s >= 0.5
+            ),
+            rules_failed=sum(
+                1 for s in [docker_score, compose_score, gpu_score, k8s_score] if s < 0.5
+            ),
         )
 
     def _check_docker(self, ws_path: Path) -> float:
@@ -80,7 +89,11 @@ class InfrastructurePlugin(BasePlugin):
         assert self._scanner is not None
         docker_files = self._scanner.find("Dockerfile*")
         if not docker_files:
-            docker_files = [p for p in ws_path.rglob("*") if p.name == "Dockerfile" or p.name.startswith("Dockerfile.")]
+            docker_files = [
+                p
+                for p in ws_path.rglob("*")
+                if p.name == "Dockerfile" or p.name.startswith("Dockerfile.")
+            ]
 
         if not docker_files:
             self._evidence.log("No Dockerfiles found", category="docker")
@@ -123,7 +136,10 @@ class InfrastructurePlugin(BasePlugin):
         assert self._evidence is not None
         assert self._scanner is not None
         compose_files = self._scanner.manifest(
-            "docker-compose.yml", "docker-compose.yaml", "compose.yaml", "compose.yml",
+            "docker-compose.yml",
+            "docker-compose.yaml",
+            "compose.yaml",
+            "compose.yml",
         )
         if not compose_files:
             self._evidence.log("No docker-compose files found", category="compose")
@@ -140,7 +156,12 @@ class InfrastructurePlugin(BasePlugin):
         for cf in compose_files:
             try:
                 text = cf.read_text(encoding="utf-8", errors="ignore")
-                if "mem_limit" in text or "mem_reservation" in text or "cpus" in text or "deploy" in text:
+                if (
+                    "mem_limit" in text
+                    or "mem_reservation" in text
+                    or "cpus" in text
+                    or "deploy" in text
+                ):
                     resource_limits = True
             except OSError:
                 pass
@@ -161,7 +182,14 @@ class InfrastructurePlugin(BasePlugin):
         assert self._evidence is not None
         assert self._runner is not None
         try:
-            result = self._runner.run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"], timeout=30)
+            result = self._runner.run(
+                [
+                    "nvidia-smi",
+                    "--query-gpu=name,driver_version,memory.total",
+                    "--format=csv,noheader",
+                ],
+                timeout=30,
+            )
             if result.returncode != 0:
                 self._evidence.log("GPU not available or nvidia-smi failed", category="gpu")
                 return 0.0
@@ -189,7 +217,13 @@ class InfrastructurePlugin(BasePlugin):
         for yf in yaml_files:
             try:
                 text = yf.read_text(encoding="utf-8", errors="ignore")[:2000]
-                for keyword in ("kind: Deployment", "kind: Service", "kind: Pod", "kind: Ingress", "apiVersion: apps/v1"):
+                for keyword in (
+                    "kind: Deployment",
+                    "kind: Service",
+                    "kind: Pod",
+                    "kind: Ingress",
+                    "apiVersion: apps/v1",
+                ):
                     if keyword in text:
                         k8s_count += 1
                         break

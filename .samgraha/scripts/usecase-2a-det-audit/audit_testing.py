@@ -79,7 +79,7 @@ def run_testing_audit(repo_path):
 
     # 3. Build pytest command dynamically
     # Use -c /dev/null to avoid picking up parent directory's pyproject.toml
-    cmd = ["python", "-m", "pytest", "--tb=no", "-q", "-c", "/dev/null"]
+    cmd = [sys.executable, "-m", "pytest", "--tb=no", "-q", "-c", "/dev/null"]
     
     # Use a temp file for JSON report to avoid mixing with stdout
     json_report_path = os.path.join(repo_path, ".pytest_json_report.json")

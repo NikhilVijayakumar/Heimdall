@@ -223,7 +223,6 @@ __marimo__/
 /.idea/misc.xml
 /.idea/modules.xml
 /.idea/vcs.xml
-/.samgraha/knowledge.db
 /.samgraha/knowledge.db-shm
 /.samgraha/knowledge.db-wal
 /.samgraha/manifest.json
@@ -240,5 +239,7 @@ mlruns/
 *.tar.gz
 *.zip
 !tests/fixtures/*.zip
+/Goalgorithm - Form responses 1.csv
 /.heimdall/
 /.github/agents/python.agent.md
+/docs/report/

@@ -2,14 +2,13 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
-from typing import TYPE_CHECKING, Any
 from pydantic import BaseModel, Field, PrivateAttr
 
 if TYPE_CHECKING:
-    from heimdall.artifacts.store import ArtifactStore
-from heimdall.evidence.store import EvidenceStore
+    pass
 from heimdall.models.enums import RepositoryStatus, SourceType
 
 
@@ -49,6 +48,7 @@ class Workspace(BaseModel):
     def cleanup(self) -> None:
         if self._temp_path is not None and self._temp_path.exists():
             import shutil
+
             shutil.rmtree(self._temp_path, ignore_errors=True)
             self._temp_path = None
 
@@ -70,7 +70,7 @@ class RepositoryState(BaseModel):
     execution_plan: dict[str, object] | None = None
     execution_results: dict[str, object] = Field(default_factory=dict)
     audit_results: dict[str, object] = Field(default_factory=dict)
-    evidence_store: EvidenceStore | None = None
+    evidence_store: Any = None
     artifact_store: Any = None
     pillar_scores: dict[str, object] = Field(default_factory=dict)
     session_logs: list[dict[str, object]] = Field(default_factory=list)

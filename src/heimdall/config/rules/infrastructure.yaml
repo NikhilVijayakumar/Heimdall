@@ -1,0 +1,32 @@
+rules:
+  - id: infrastructure.docker
+    description: Dockerfile is well-configured
+    weight: 25.0
+    metric_ref: infrastructure.docker
+    operator: exists
+    target_value: 0
+    evidence_category: docker
+
+  - id: infrastructure.compose
+    description: Docker Compose configuration is valid
+    weight: 25.0
+    metric_ref: infrastructure.compose
+    operator: exists
+    target_value: 0
+    evidence_category: compose
+
+  - id: infrastructure.kubernetes
+    description: Kubernetes manifests are present and valid
+    weight: 20.0
+    metric_ref: infrastructure.kubernetes
+    operator: exists
+    target_value: 0
+    evidence_category: kubernetes
+
+  - id: infrastructure.gpu
+    description: GPU configuration is optimized
+    weight: 30.0
+    metric_ref: infrastructure.gpu
+    operator: exists
+    target_value: 0
+    evidence_category: gpu

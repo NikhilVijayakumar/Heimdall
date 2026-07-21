@@ -11,27 +11,39 @@ script — this is a prompt.
 ## Analysis Intent
 Team Workflow scores (weight: 8) measure collaboration quality through
 git history analysis. A hackathon is a team effort — this domain
-rewards evidence of real collaboration vs solo work. Scores are partly
-deterministic (commit counts, author diversity) and partly semantic
-(task division clarity).
+rewards evidence of real collaboration vs solo work. The score itself
+is 100% deterministic (commit counts, author diversity, commit-size
+distribution, contribution balance, commit message quality, PR
+evidence) — all objectively measurable from the repository, so no
+semantic component is merged into the score. Semantic findings below
+(task division clarity) are narrative-only context and do not affect
+the domain score.
 
 ## Inputs
 - `standard_domain_scores` DB table — all teams' team-workflow domain
   scores (queried via MCP)
 - Per-team deterministic findings: total commit count, unique author
-  count, commit message quality, branch structure, PR/merge evidence
-- Semantic findings: task division clarity from README or commit
-  history, GitFlow adherence, collaboration patterns
+  count, commit message quality, branch structure, PR/merge evidence,
+  commit-size distribution (small/medium/large, `audit_git.py`
+  `commit_size_analysis`), contributor balance / top-contributor share
+  (`audit_git.py` `contributor_balance`)
+- Semantic findings (narrative-only, not scored): task division clarity
+  from README or commit history, GitFlow adherence, collaboration
+  patterns
 
 ## Narrative Guidance
 The Team Workflow narrative must cover:
 1. **Score Overview** — team's workflow score out of 8, with competition
    average comparison.
-2. **Commit Activity** — total commit count (minimum 5 expected). Is
-   the history indicative of iterative development or a single bulk
-   commit?
-3. **Author Diversity** — how many unique contributors? Single-author
-   repos score poorly even with many commits. Name the author count.
+2. **Commit Activity** — total commit count (minimum 5 expected), and
+   commit-size distribution (small/medium/large by lines changed). Is
+   the history indicative of iterative development, or a few large
+   bulk-dump commits?
+3. **Author Diversity** — how many unique contributors, and how evenly
+   is work distributed (top contributor's share of total commits)?
+   Single-author repos, or repos where one author dominates >80% of
+   commits, score poorly even with many commits. Name the author count
+   and the top contributor's share.
 4. **Commit Quality** — are commit messages descriptive and
    conventional? "fix", "update", "wip" messages signal low workflow
    discipline.

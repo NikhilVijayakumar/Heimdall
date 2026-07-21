@@ -28,15 +28,12 @@ def _load_entries(data_file: Path) -> list[dict[str, Any]]:
 
 
 def _extract_repo_urls(entry: dict[str, Any]) -> tuple[str | None, str | None]:
-    repository = entry.get("repository")
-    if not isinstance(repository, dict):
-        raise ValueError("Missing 'repository' object")
-    ssh_url = repository.get("ssh")
-    https_url = repository.get("https")
+    ssh_url = entry.get("repo_ssh")
+    https_url = entry.get("repo_https")
     ssh = ssh_url.strip() if isinstance(ssh_url, str) and ssh_url.strip() else None
     https = https_url.strip() if isinstance(https_url, str) and https_url.strip() else None
     if ssh is None and https is None:
-        raise ValueError("Missing repository URL: provide 'repository.ssh' and/or 'repository.https'")
+        raise ValueError("Missing repository URL: provide 'repo_ssh' and/or 'repo_https'")
     return ssh, https
 
 
@@ -87,11 +84,15 @@ def clone_from_data(data_file: Path, output_root: Path, dry_run: bool) -> None:
 
     for index, entry in enumerate(entries, start=1):
         ssh_url, https_url = _extract_repo_urls(entry)
-        team_folder_name = _extract_team_name(entry, index)
-        target_dir = output_root / team_folder_name
+        repo_path = entry.get("repo_path")
+        if isinstance(repo_path, str) and repo_path.strip():
+            target_dir = output_root / repo_path.strip()
+        else:
+            team_folder_name = _extract_team_name(entry, index)
+            target_dir = output_root / team_folder_name
 
         if target_dir.exists():
-            print(f"[{index}] Skipping {team_folder_name}: target exists -> {target_dir}")
+            print(f"[{index}] Skipping {target_dir.name}: target exists -> {target_dir}")
             continue
 
         clone_sources: list[tuple[str, str, str]] = []
@@ -127,7 +128,7 @@ def clone_from_data(data_file: Path, output_root: Path, dry_run: bool) -> None:
                     shutil.rmtree(target_dir)
 
         if not cloned and last_error is not None:
-            raise RuntimeError(f"Failed to clone repository for team '{team_folder_name}'") from last_error
+            raise RuntimeError(f"Failed to clone repository '{target_dir.name}'") from last_error
 
 
 def main() -> None:

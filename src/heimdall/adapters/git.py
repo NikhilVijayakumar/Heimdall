@@ -60,7 +60,9 @@ class GitAdapter(RepositorySource):
         if self.token:
             transport = self.source_uri
             if transport.startswith("https://"):
-                self.source_uri = transport.replace("https://", f"https://x-access-token:{self.token}@")
+                self.source_uri = transport.replace(
+                    "https://", f"https://x-access-token:{self.token}@"
+                )
         if self.ssh_key:
             import tempfile
 

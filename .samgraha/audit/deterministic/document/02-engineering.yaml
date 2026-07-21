@@ -3,8 +3,8 @@ domain: engineering
 scope: document
 kind: deterministic
 standard_version: "1.0"
-total_rules: 16
-total_weight: 16.0
+total_rules: 15
+total_weight: 15.5
 
 description: "Rules checking code quality configurations, type hinting, linting, formatting, and code metrics."
 
@@ -18,7 +18,7 @@ rules:
     mandatory: false
     evidence:
       type: file_presence
-      targets: [radon.cfg, pyproject.toml]
+      target: radon_config_found
 
   - id: eng-002
     description: "Type hints enabled"
@@ -29,39 +29,40 @@ rules:
     mandatory: false
     evidence:
       type: config_analysis
-      target: pyproject.toml
-      check: type_checker_enabled
+      target: static_typing_enabled
 
   - id: eng-003
-    severity: warning
-    weight: 1
     description: "Python linter configuration exists"
-    check:
-      file_globs:
-        - ".flake8"
-        - "setup.cfg"
-        - "pyproject.toml"
-        - ".ruff.toml"
-        - "ruff.toml"
+    condition: "repository contains a linter config (.flake8, setup.cfg, pyproject.toml, ruff.toml)"
+    message: "No Python linter configuration found."
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: file_presence
+      target: flake8_config_found
 
   - id: eng-004
-    severity: warning
-    weight: 1
     description: "Type checking configuration exists"
-    check:
-      file_globs:
-        - "mypy.ini"
-        - "mypy.cfg"
-        - "pyproject.toml"
-        - "pyrightconfig.json"
+    condition: "repository contains a type-checker config (mypy.ini, mypy.cfg, pyproject.toml, pyrightconfig.json)"
+    message: "No type-checking configuration found."
+    severity: warning
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: file_presence
+      target: mypy_config_found
 
   - id: eng-005
-    severity: info
-    weight: 1
     description: "Pre-commit hooks configured"
-    check:
-      file_globs:
-        - ".pre-commit-config.yaml"
+    condition: "repository contains .pre-commit-config.yaml"
+    message: "No pre-commit hooks configured."
+    severity: info
+    weight: 1.0
+    mandatory: false
+    evidence:
+      type: file_presence
+      target: pre_commit_config_found
 
   - id: eng-006
     description: "No high-complexity functions (radon grade C or worse)"
@@ -192,15 +193,7 @@ rules:
       threshold: 1
       op: gte
 
-  - id: eng-016
-    description: "Bandit security scan executed"
-    condition: "bandit_executed == true"
-    message: "Bandit security scan not executed."
-    severity: info
-    weight: 0.5
-    mandatory: false
-    evidence:
-      type: tool_execution
-      target: bandit_executed
-      threshold: 1
-      op: gte
+  # eng-016 (bandit scan executed) removed: bandit_executed is produced by
+  # audit_security.py, not audit_python.py, so this domain's own evidence
+  # could never satisfy it. That signal is already covered by the security
+  # domain's sec-001/sec-002/sec-003 rules.

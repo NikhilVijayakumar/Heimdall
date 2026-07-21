@@ -16,7 +16,9 @@ class SessionOrchestrator:
         self._timings: list[PhaseTiming] = []
         self._current_phase: PhaseTiming | None = None
 
-    def create(self, config: AuditConfig | None = None, sources: list[SourceSpec] | None = None) -> AuditSession:
+    def create(
+        self, config: AuditConfig | None = None, sources: list[SourceSpec] | None = None
+    ) -> AuditSession:
         sources = sources or []
         config = config or AuditConfig(sources=sources)
 
@@ -34,7 +36,12 @@ class SessionOrchestrator:
         for src in sources:
             self.start_repository(session, src)
 
-        self._log(session, LogLevel.info, "init", f"Session {session.session_id} created with {len(sources)} source(s)")
+        self._log(
+            session,
+            LogLevel.info,
+            "init",
+            f"Session {session.session_id} created with {len(sources)} source(s)",
+        )
         return session
 
     def start_repository(self, session: AuditSession, source: SourceSpec) -> Repository:
@@ -74,7 +81,12 @@ class SessionOrchestrator:
         metrics.wall_clock_s = session.duration_s
         session.metrics = metrics.model_dump()
 
-        self._log(session, LogLevel.info, "complete", f"Session {session.session_id} completed in {session.duration_s:.2f}s")
+        self._log(
+            session,
+            LogLevel.info,
+            "complete",
+            f"Session {session.session_id} completed in {session.duration_s:.2f}s",
+        )
         return session
 
     def enrich(self, session: AuditSession, path: str, value: object) -> None:
@@ -107,7 +119,9 @@ class SessionOrchestrator:
             raise ValueError(msg)
         result = self._current_phase.stop()
         self._current_phase = None
-        self._log(session, LogLevel.info, phase, f"Phase '{phase}' completed in {result.duration_s:.2f}s")
+        self._log(
+            session, LogLevel.info, phase, f"Phase '{phase}' completed in {result.duration_s:.2f}s"
+        )
         return result
 
     def get_timings(self) -> list[PhaseTiming]:

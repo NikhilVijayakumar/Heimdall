@@ -109,11 +109,11 @@ def run_security_audit(repo_path):
     # Run bandit
     try:
         # Use our config if team doesn't have one
-        cmd = ["bandit", "-r", repo_path, "-f", "json", "-q"]
+        cmd = [sys.executable, "-m", "bandit", "-r", repo_path, "-f", "json", "-q"]
         if not has_team_cfg:
             default_cfg = os.path.join(DEFAULT_CONFIGS_DIR, ".bandit")
             if os.path.exists(default_cfg):
-                cmd = ["bandit", "-r", repo_path, "-f", "json", "-q", "-c", default_cfg]
+                cmd = [sys.executable, "-m", "bandit", "-r", repo_path, "-f", "json", "-q", "-c", default_cfg]
         
         proc = subprocess.run(
             cmd,
