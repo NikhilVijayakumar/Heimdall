@@ -1,0 +1,252 @@
+[
+  {
+    "team_code": "Team B",
+    "team_name": "Goal GPT",
+    "team_leader": "Vishnu R Menon",
+    "members": [
+      {
+        "name": "Praveen P R",
+        "employee_id": "IN0101"
+      },
+      {
+        "name": "Deekshith G",
+        "employee_id": "IN0170"
+      },
+      {
+        "name": "Vishnu R Menon",
+        "employee_id": "IN0041"
+      },
+      {
+        "name": "Shreyas US",
+        "employee_id": "IN0140"
+      },
+      {
+        "name": "Chandrakanth R",
+        "employee_id": "IN0184"
+      },
+      {
+        "name": "John Jithu Figaredo",
+        "employee_id": "IN0120"
+      },
+      {
+        "name": "Nimmy K O",
+        "employee_id": "IN0122"
+      },
+      {
+        "name": "Lakshmipriya R",
+        "employee_id": "IN0173"
+      },
+      {
+        "name": "Solitha P S",
+        "employee_id": "IN0135"
+      },
+      {
+        "name": "Nihal A A",
+        "employee_id": "IN0176"
+      }
+    ],
+    "repo_https": "https://github.com/ckr-11/goalGPT",
+    "repo_ssh": "git@github.com:ckr-11/goalGPT.git",
+    "repo_path": ".hackathon/goal-gpt"
+  },
+  {
+    "team_code": "Team A",
+    "team_name": "Paul Neerali",
+    "team_leader": "Justin Thomas",
+    "members": [
+      {
+        "name": "Justin Thomas",
+        "employee_id": "IN0023"
+      },
+      {
+        "name": "Shabeen Mohammed",
+        "employee_id": "IN0168"
+      },
+      {
+        "name": "Akhil Krishna",
+        "employee_id": "IN0134"
+      },
+      {
+        "name": "Anand Paul",
+        "employee_id": "IN0032"
+      },
+      {
+        "name": "Abhinav P",
+        "employee_id": "IN0172"
+      },
+      {
+        "name": "Sreeraj M R",
+        "employee_id": "IN0186"
+      },
+      {
+        "name": "Christo Vincent",
+        "employee_id": "IN0069"
+      },
+      {
+        "name": "Reshma Suresh",
+        "employee_id": "IN0123"
+      },
+      {
+        "name": "Harsha P",
+        "employee_id": "IN0149"
+      },
+      {
+        "name": "Nayana K G",
+        "employee_id": "IN0132"
+      }
+    ],
+    "repo_https": "https://gitlab.opentrends.net/justinthomask/paul-neerali-engine.git",
+    "repo_ssh": "git@gitlab.opentrends.net:justinthomask/paul-neerali-engine.git",
+    "repo_path": ".hackathon/paul-neerali"
+  },
+  {
+    "team_code": "Team D",
+    "team_name": "Goal Jyolsyan",
+    "team_leader": "Sreedarsh CP",
+    "members": [
+      {
+        "name": "Astile Easow John",
+        "employee_id": "IN0136"
+      },
+      {
+        "name": "Amal P",
+        "employee_id": "IN0034"
+      },
+      {
+        "name": "Steve Jose",
+        "employee_id": "IN0162"
+      },
+      {
+        "name": "Sreedarsh C P",
+        "employee_id": "IN0093"
+      },
+      {
+        "name": "Sooraj T",
+        "employee_id": "IN0167"
+      },
+      {
+        "name": "Deepu KB",
+        "employee_id": "APR001"
+      },
+      {
+        "name": "Vignesh K P",
+        "employee_id": "IN0187"
+      },
+      {
+        "name": "Neeshma G Paul",
+        "employee_id": "IN0126"
+      },
+      {
+        "name": "Karthika CR",
+        "employee_id": "IN0128"
+      },
+      {
+        "name": "Sonamol James",
+        "employee_id": "IN0164"
+      }
+    ],
+    "repo_https": "https://gitlab.opentrends.net/karthikac/goaljolsyan.git",
+    "repo_ssh": "git@gitlab.opentrends.net:karthikac/goaljolsyan.git",
+    "repo_path": ".hackathon/goal-jyolsyan"
+  },
+  {
+    "team_code": "Team E",
+    "team_name": "BOL",
+    "team_leader": "Sreerag C R",
+    "members": [
+      {
+        "name": "Abilash KP",
+        "employee_id": "IN0137"
+      },
+      {
+        "name": "Rijo Chandy P M",
+        "employee_id": "IN0144"
+      },
+      {
+        "name": "SARATH K",
+        "employee_id": "IN0169"
+      },
+      {
+        "name": "Karthik M",
+        "employee_id": "IN0105"
+      },
+      {
+        "name": "Rahul Krishna D",
+        "employee_id": "IN0133"
+      },
+      {
+        "name": "Anildas M",
+        "employee_id": "IN0067"
+      },
+      {
+        "name": "Sreerag C R",
+        "employee_id": "IN0189"
+      },
+      {
+        "name": "Neethu Joshy",
+        "employee_id": "IN0127"
+      },
+      {
+        "name": "Taniya Mathew",
+        "employee_id": "IN0185"
+      },
+      {
+        "name": "Arya Krishna M R",
+        "employee_id": "INTERN053"
+      }
+    ],
+    "repo_https": "https://gitlab.opentrends.net/rijoc/bol.git",
+    "repo_ssh": "git@gitlab.opentrends.net:rijoc/bol.git",
+    "repo_path": ".hackathon/bol"
+  },
+  {
+    "team_code": "Team C",
+    "team_name": "SoccerSense",
+    "team_leader": "Sarath CR",
+    "members": [
+      {
+        "name": "Navaneeth S",
+        "employee_id": "IN0129"
+      },
+      {
+        "name": "Sanoop V B",
+        "employee_id": "IN0188"
+      },
+      {
+        "name": "Jithin S",
+        "employee_id": "IN0156"
+      },
+      {
+        "name": "Sarath CR",
+        "employee_id": "IN0081"
+      },
+      {
+        "name": "Sreejith K K",
+        "employee_id": "IN0039"
+      },
+      {
+        "name": "Sanil A S",
+        "employee_id": "IN0159"
+      },
+      {
+        "name": "Sachu George",
+        "employee_id": "IN0178"
+      },
+      {
+        "name": "Nandana P Narayanan",
+        "employee_id": "IN0174"
+      },
+      {
+        "name": "Sheeja CR",
+        "employee_id": "IN0013"
+      },
+      {
+        "name": "Haripriya S",
+        "employee_id": "IN0150"
+      }
+    ],
+    "repo_https": "https://gitlab.opentrends.net/sheejac/football_ai_prediction.git",
+    "repo_ssh": "git@gitlab.opentrends.net:sheejac/football_ai_prediction.git",
+    "repo_path": ".hackathon/soccersense"
+  }
+]
