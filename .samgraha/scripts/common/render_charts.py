@@ -25,22 +25,11 @@ from math import pi
 
 
 SYSTEM_DIR = os.path.join(os.path.dirname(__file__), "..", "..")
-DOMAINS = [
-    "01-infrastructure", "02-engineering", "03-testing",
-    "04-documentation", "05-security", "06-mlops",
-    "07-runtime", "08-team-workflow", "09-data-quality",
-    "10-ai-explanations",
-]
-DOMAIN_NAMES = [
-    "infrastructure", "engineering", "testing",
-    "documentation", "security", "mlops",
-    "runtime", "team_workflow", "data_quality",
-    "ai_explanations",
-]
-DOMAIN_SHORT = [
-    "Infra", "Eng", "Test", "Docs", "Sec",
-    "MLOps", "Runtime", "Team", "DataQ", "AIExpl",
-]
+# No hardcoded domain list here — chart_domain_weights() below reads
+# weights.yaml directly (the domain data it needs is already file-based, not
+# duplicated into a Python constant); every other chart function takes its
+# domain/team data as parameters from render_reports.py's build_chart_spec(),
+# which sources it from hackathon_domains via common/hackathon_schema.py.
 
 COLORS = {
     "primary": "#0969da",       # accent-fg
@@ -403,76 +392,74 @@ def generate_charts(spec, output_dir):
       - domain_charts: {"{participant}_{domain}": {team_score, global_median, ...}}
       - rank_charts: {domain_name: {teams_data}} — once per domain
       - team_charts: {team_name: {domain_scores_list}}
+
+    Returns a list of {"chart_key", "team_name", "domain_key", "file_path"}
+    for every PNG actually written — chart_key matches
+    hackathon_visualization_types.chart_key exactly, so the caller (which
+    has a DB connection, this module deliberately doesn't) can record each
+    one via hackathon_schema.record_visualization() for backtrace.
     """
     os.makedirs(output_dir, exist_ok=True)
+    written = []
 
     # Rank distribution — once per domain (chart 2)
     for domain_name, data in spec.get("rank_charts", {}).items():
         if "teams_data" in data:
-            chart_rank_distribution(
-                data["teams_data"],
-                domain_name,
-                os.path.join(output_dir, f"{domain_name}-rank-distribution.png"),
-            )
+            path = os.path.join(output_dir, f"{domain_name}-rank-distribution.png")
+            chart_rank_distribution(data["teams_data"], domain_name, path)
+            written.append({"chart_key": "rank_distribution", "team_name": None, "domain_key": domain_name, "file_path": path})
 
     # Domain-specific charts (1, 3-5), keyed by "{participant}_{domain}"
-    for chart_key, data in spec.get("domain_charts", {}).items():
-        parts = chart_key.split("_", 1)
+    for key, data in spec.get("domain_charts", {}).items():
+        parts = key.split("_", 1)
         pname = parts[0] if len(parts) > 1 else "unknown"
-        domain_name = parts[1] if len(parts) > 1 else chart_key
-        safe_key = chart_key.replace("_", "-")
+        domain_name = parts[1] if len(parts) > 1 else key
+        safe_key = key.replace("_", "-")
 
         # 1. Field distribution
         if "team_score" in data:
+            path = os.path.join(output_dir, f"{safe_key}-field-distribution.png")
             chart_field_distribution(
-                data["team_score"],
-                data.get("global_median", 0),
-                data.get("global_mad", 0),
-                f"{pname} — {domain_name}",
-                os.path.join(output_dir, f"{safe_key}-field-distribution.png"),
+                data["team_score"], data.get("global_median", 0), data.get("global_mad", 0),
+                f"{pname} — {domain_name}", path,
             )
+            written.append({"chart_key": "field_distribution", "team_name": pname, "domain_key": domain_name, "file_path": path})
 
         # 3. Det vs sem contribution
         if "det_score" in data and "sem_score" in data:
+            path = os.path.join(output_dir, f"{safe_key}-det-sem-contribution.png")
             chart_det_sem_contribution(
-                data["det_score"],
-                data["sem_score"],
-                data.get("det_weight", 0.6),
-                data.get("sem_weight", 0.4),
-                f"{pname} — {domain_name}",
-                os.path.join(output_dir, f"{safe_key}-det-sem-contribution.png"),
+                data["det_score"], data["sem_score"], data.get("det_weight", 0.6), data.get("sem_weight", 0.4),
+                f"{pname} — {domain_name}", path,
             )
+            written.append({"chart_key": "det_sem_contribution", "team_name": pname, "domain_key": domain_name, "file_path": path})
 
         # 4. Rule pass rate
         if "rules" in data:
-            chart_rule_pass_rate(
-                data["rules"],
-                domain_name,
-                os.path.join(output_dir, f"{safe_key}-rule-pass-rate.png"),
-            )
+            path = os.path.join(output_dir, f"{safe_key}-rule-pass-rate.png")
+            chart_rule_pass_rate(data["rules"], domain_name, path)
+            written.append({"chart_key": "rule_pass_rate", "team_name": pname, "domain_key": domain_name, "file_path": path})
 
         # 5. Model spread
         if "model_results" in data:
-            chart_model_spread(
-                data["model_results"],
-                domain_name,
-                os.path.join(output_dir, f"{safe_key}-model-spread.png"),
-                mean_score=data.get("mean_score", 0),
-            )
+            path = os.path.join(output_dir, f"{safe_key}-model-spread.png")
+            chart_model_spread(data["model_results"], domain_name, path, mean_score=data.get("mean_score", 0))
+            written.append({"chart_key": "model_spread", "team_name": pname, "domain_key": domain_name, "file_path": path})
 
     # 6. Team radar charts
     for team_name, data in spec.get("team_charts", {}).items():
         if "domain_scores_list" in data:
-            chart_team_radar(
-                data["domain_scores_list"],
-                team_name,
-                os.path.join(output_dir, f"{team_name}-radar.png"),
-            )
+            path = os.path.join(output_dir, f"{team_name}-radar.png")
+            chart_team_radar(data["domain_scores_list"], team_name, path)
+            written.append({"chart_key": "team_radar", "team_name": team_name, "domain_key": None, "file_path": path})
 
     # 7. Domain weights (static, once)
-    chart_domain_weights(os.path.join(output_dir, "domain-weights.png"))
+    path = os.path.join(output_dir, "domain-weights.png")
+    chart_domain_weights(path)
+    written.append({"chart_key": "domain_weights", "team_name": None, "domain_key": None, "file_path": path})
 
     print(f"Charts written to {output_dir}")
+    return written
 
 
 # ---------------------------------------------------------------------------

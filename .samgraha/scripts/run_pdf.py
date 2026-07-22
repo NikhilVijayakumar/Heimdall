@@ -18,7 +18,7 @@ import sys
 _script = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_script, "common"))
 
-from db import get_conn, list_participants
+from hackathon_schema import get_conn, list_participants
 
 SYSTEM_DIR = os.path.join(_script, "..")
 
