@@ -35,6 +35,7 @@ View:
     rerunning an LLM — it's a live SQL aggregate over what's already stored.
 """
 import json
+import os
 import sqlite3
 from datetime import datetime, timezone
 
@@ -175,6 +176,9 @@ _VISUALIZATION_TYPES = [
     ("model_spread", "per_team_domain", "per-model semantic score spread for one domain"),
     ("team_radar", "per_team", "team's adjusted score across all domains"),
     ("domain_weights", "global", "static chart of domain weight allocation"),
+    ("model_strictness", "global", "bar chart comparing model mean scores (strictness)"),
+    ("model_domain_heatmap", "global", "heatmap of model × domain performance"),
+    ("team_model_scores", "per_team", "team's scores across all models"),
 ]
 
 _REPORT_TYPES_BY_FORMAT = {
@@ -182,8 +186,18 @@ _REPORT_TYPES_BY_FORMAT = {
     "html": ("deterministic.html", "semantic.html", "summary.html"),
 }
 _GLOBAL_TEMPLATES = {
-    "markdown": {"leaderboard": "global-leaderboard.md", "team-final-summary": "team-final-summary.md"},
-    "html": {"leaderboard": "global-leaderboard.html", "team-final-summary": "team-final-summary.html"},
+    "markdown": {
+        "leaderboard": "global-leaderboard.md",
+        "team-final-summary": "team-final-summary.md",
+        "model-analytics": "model-analytics.md",
+        "team-model-analytics": "team-model-analytics.md",
+    },
+    "html": {
+        "leaderboard": "global-leaderboard.html",
+        "team-final-summary": "team-final-summary.html",
+        "model-analytics": "model-analytics.html",
+        "team-model-analytics": "team-model-analytics.html",
+    },
 }
 
 
@@ -192,10 +206,13 @@ def ensure_schema(conn):
     conn.commit()
 
 
-def get_conn(db_path):
+def get_conn(db_path=None):
     """Open knowledge.db and guarantee this standard's own tables (+ lookup
     rows) exist — defensive: also created explicitly by the init-schema step
     script, but a driver run out of order should never hit 'no such table'."""
+    if db_path is None:
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+        db_path = os.path.join(repo_root, ".samgraha", "knowledge.db")
     conn = sqlite3.connect(db_path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")

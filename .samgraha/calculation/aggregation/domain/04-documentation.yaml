@@ -5,7 +5,7 @@ inputs:
   deterministic: calculation/deterministic/document/04-documentation.yaml
   semantic: calculation/semantic/ensemble/04-documentation.yaml
 weights:
-  deterministic: 0.60
-  semantic: 0.40
+  deterministic: 0.20
+  semantic: 0.80
 formula: |
   final_score = (deterministic.score * weights.deterministic) + (semantic.score * weights.semantic)

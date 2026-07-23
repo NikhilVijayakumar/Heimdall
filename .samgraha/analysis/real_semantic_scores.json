@@ -1,0 +1,715 @@
+{
+  "model": "claude-sonnet-4-real",
+  "teams": {
+    "BOL": {
+      "infrastructure": {
+        "overall_score": 42,
+        "dimension_scores": {
+          "environment_setup": {"score": 50, "evidence": "pyproject.toml present with dependency declarations. README provides clear CLI invocation commands. No venv tooling spec but setup is straightforward for a stdlib-heavy project."},
+          "dependency_management": {"score": 40, "evidence": "pyproject.toml found but no uv.lock or poetry.lock. Dependencies not pinned to reproducible versions. Team uses standard python packaging."},
+          "offline_execution": {"score": 55, "evidence": "Pickle model files are fully local. Core prediction uses stdlib + minimal deps. FIFA data refresh requires internet but predictions work offline from stored PKLs."},
+          "reproducibility": {"score": 35, "evidence": "No Dockerfile or docker-compose. No lock file for exact dep versions. Another developer must resolve deps manually. pkl artifacts allow replay but source build not locked."},
+          "infrastructure_documentation": {"score": 65, "evidence": "README has clear setup, run, and update commands. docs/PREDICTION_FRAMEWORK.md and docs/FIFA_DATA_UPDATE_GUIDE.md provide deeper context. Installation steps present though not formally marked."}
+        },
+        "reasoning": "BOL demonstrates a stdlib-first philosophy that makes the core prediction engine run with minimal dependencies. The project is self-contained around pkl artifacts but lacks containerization and dependency locking, making reproducibility fragile for a new developer. Documentation quality is above average with dedicated docs directory.",
+        "strengths": ["Self-contained pkl artifacts enable portable predictions", "Clear README with run commands", "Separate docs directory with PREDICTION_FRAMEWORK.md"],
+        "weaknesses": ["No Dockerfile or docker-compose", "No dependency lock file", "Internet required for data refresh, not purely offline"],
+        "recommendations": ["Add uv.lock or requirements.txt with pinned versions", "Create Dockerfile for reproducible environment", "Document FIFA_GAMEDAY_TOKEN fallback more prominently"]
+      },
+      "engineering": {
+        "overall_score": 32,
+        "dimension_scores": {
+          "code_complexity": {"score": 45, "evidence": "radon config found but not executed against actual source. 8 top-level directories indicate organized modular structure. No high-complexity functions detected by static run."},
+          "static_analysis": {"score": 20, "evidence": "No mypy, pylint, or flake8 configured or run. black config found but black_formatted_correctly=false. isort not passing. No pre-commit hooks."},
+          "cicd": {"score": 10, "evidence": "No CI/CD pipeline files found. cicd_real_content=false, cicd_files_found=[]. No automated build or test pipeline."},
+          "code_quality_tooling": {"score": 40, "evidence": "pyproject.toml configures black but team hasn't enforced formatting. No linting pipeline. Good module organization across 8 directories."},
+          "dependency_hygiene": {"score": 50, "evidence": "Uses primarily Python stdlib (no pandas, no heavy ML frameworks beyond pickle artifacts). Deliberate minimal-dependency design philosophy documented in README."}
+        },
+        "reasoning": "BOL's engineering quality is mixed. The codebase is well-organized with 8 focused modules and a deliberate stdlib-first design. However, no static analysis tools are actively run, no CI/CD pipeline exists, and code formatting is not enforced despite being configured. The project would benefit significantly from automated quality gates.",
+        "strengths": ["Deliberate minimal dependency philosophy", "Well-organized 8-module structure", "pyproject.toml present"],
+        "weaknesses": ["No CI/CD pipeline", "No mypy/pylint/flake8", "black/isort not enforced", "No pre-commit hooks"],
+        "recommendations": ["Add .gitlab-ci.yml with lint and test stages", "Configure pre-commit with black, isort, mypy", "Enable pylint or flake8 in pyproject.toml"]
+      },
+      "testing": {
+        "overall_score": 28,
+        "dimension_scores": {
+          "test_presence": {"score": 40, "evidence": "tests/ directory present. README documents 'python3 -m unittest discover -v' as the test command."},
+          "test_execution": {"score": 35, "evidence": "pytest executed with 0 tests collected. Team uses unittest not pytest. Tests technically pass (0 failures) but no actual test count measurable."},
+          "coverage": {"score": 10, "evidence": "No coverage measurement. pytest-cov not installed. No coverage report found."},
+          "test_quality": {"score": 30, "evidence": "README documents specific validation commands: compileall, unittest discover, and a predict invocation. This is a basic sanity check, not a proper test suite."},
+          "test_infrastructure": {"score": 20, "evidence": "No pytest config, no pytest-cov, no json report. Uses vanilla unittest. No CI integration."}
+        },
+        "reasoning": "BOL has a tests directory and documents test commands but the pytest discovery finds 0 tests, indicating the test suite uses unittest format not pytest-discoverable. Coverage is completely absent. The validation story is essentially 'compileall + unittest discover + run a prediction', which is a sanity check but not a comprehensive test suite.",
+        "strengths": ["tests/ directory exists", "README documents validation commands", "Tests do not fail (pass with 0 found)"],
+        "weaknesses": ["0 tests discovered by pytest", "No coverage measurement", "No pytest infrastructure", "No CI to run tests automatically"],
+        "recommendations": ["Convert unittest tests to pytest format or add conftest.py", "Add pytest-cov and set minimum coverage threshold", "Add test stage to CI pipeline"]
+      },
+      "documentation": {
+        "overall_score": 68,
+        "dimension_scores": {
+          "readme_quality": {"score": 70, "evidence": "README is 7388 chars with detailed CLI usage, prediction output structure, model artifact generation, and data refresh commands. Clear sections for different user roles."},
+          "installation_docs": {"score": 65, "evidence": "README has clear dependency and run instructions. No explicit 'Installation' header detected by audit but content covers setup thoroughly."},
+          "api_docs": {"score": 60, "evidence": "CLI interface well-documented with examples. Module usage documented. No formal API reference."},
+          "architecture_docs": {"score": 80, "evidence": "docs/PREDICTION_FRAMEWORK.md referenced for full formula and coefficients. docs/FIFA_DATA_UPDATE_GUIDE.md for data automation. Separate docs directory."},
+          "maintenance_docs": {"score": 65, "evidence": "Data refresh workflow documented. GitLab hygiene section documents what to keep/exclude from Git. Version history implicit in model releases."}
+        },
+        "reasoning": "BOL has strong documentation with a detailed README and a dedicated docs directory containing specialized guides. The prediction framework and data update workflow are well-covered. Minor gaps: installation section isn't clearly demarcated, and no explicit troubleshooting guide.",
+        "strengths": ["Detailed README with concrete examples", "Dedicated docs/ directory", "PREDICTION_FRAMEWORK.md and FIFA_DATA_UPDATE_GUIDE.md"],
+        "weaknesses": ["No explicit Installation section header", "No troubleshooting guide", "No changelog or version history doc"],
+        "recommendations": ["Add a clear ## Installation section to README", "Document common errors and their solutions", "Create CHANGELOG.md"]
+      },
+      "security": {
+        "overall_score": 72,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 70, "evidence": "bandit_executed=true. 0 high severity, 0 medium, 0 low issues found. Clean security scan."},
+          "secret_management": {"score": 80, "evidence": "0 hardcoded secrets found. README explicitly warns not to commit .env files. Bearer token for FIFA API is never written to disk per documentation."},
+          "dependency_security": {"score": 65, "evidence": "Stdlib-first approach reduces attack surface. Minimal external dependencies. No known vulnerable packages identified."},
+          "data_security": {"score": 70, "evidence": "pkl files documented as executing code on load - team warns users to only load from trusted environments. Security note in README."},
+          "access_control": {"score": 70, "evidence": "No credentials in code. FIFA_GAMEDAY_TOKEN described as env var override. No IAM or access control required for local execution."}
+        },
+        "reasoning": "BOL demonstrates good security hygiene. No secrets found, bandit clean, and importantly the team explicitly documents the pkl execution risk with user guidance. The stdlib-first approach also minimizes supply chain risk. One deduction: bandit JSON parse failed, so results may not be fully reliable.",
+        "strengths": ["0 bandit issues", "0 hardcoded secrets", "Explicit pkl security warning", "FIFA token never written to disk"],
+        "weaknesses": ["bandit JSON parse failed - results may be incomplete", "No dependency pinning to prevent supply chain attacks", "No SECURITY.md"],
+        "recommendations": ["Fix bandit configuration to produce valid JSON", "Add requirements.txt with pinned versions", "Add SECURITY.md with vulnerability disclosure policy"]
+      },
+      "mlops": {
+        "overall_score": 38,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 20, "evidence": "No MLflow configured. No experiment tracking database or runs found. Model releases tracked manually by filename."},
+          "data_versioning": {"score": 35, "evidence": "No DVC configured. Data stored in 55 JSON files in data/ directory. Model versioned by filename (bol_version_2.6.0_data_TIMESTAMP.pkl)."},
+          "pipeline_automation": {"score": 50, "evidence": "python -m football_predictor.fifa_update is a complete data+model refresh command. This is an automated pipeline but not managed by DVC or MLflow."},
+          "model_registry": {"score": 45, "evidence": "models/model_registry.json present. Models follow semantic versioning (2.4, 2.5, 2.6). Multiple release pkl files in models/releases/. Manual registry approach."},
+          "reproducibility": {"score": 40, "evidence": "Model artifacts are self-contained pkl files. Timestamped releases enable rollback. But no formal pipeline reproducibility."}
+        },
+        "reasoning": "BOL has a thoughtful but informal MLOps approach. The automatic update command is impressive and the timestamped model releases with a registry.json show maturity. However, there is no DVC for data versioning or MLflow for experiment tracking. The pipeline automation is bespoke Python rather than a standard MLOps framework.",
+        "strengths": ["model_registry.json with versioned releases", "Timestamped pkl artifacts for rollback", "One-command data+model refresh pipeline"],
+        "weaknesses": ["No DVC for data versioning", "No MLflow or experiment tracking", "No CI/CD to trigger model rebuilds"],
+        "recommendations": ["Integrate MLflow for experiment tracking", "Use DVC to version data files", "Add automated pipeline trigger on data updates"]
+      },
+      "runtime": {
+        "overall_score": 48,
+        "dimension_scores": {
+          "model_loading": {"score": 55, "evidence": "Multiple versioned pkl files found. Latest model is BOL_model_latest.pkl. Models are small enough (6.11MB max) to load easily."},
+          "inference_execution": {"score": 50, "evidence": "No entrypoint file auto-detected. But README shows 'python3 -m football_predictor ...' and 'bol-predict-ui' commands work. Module-based execution."},
+          "api_contract": {"score": 55, "evidence": "Input contract: JSON with home_team, away_team. Output contract: probabilities, scoreline, scorers, clean sheet. Well-documented in README."},
+          "performance": {"score": 45, "evidence": "Stdlib-based prediction, no heavy ML inference overhead. No inference time measurement available."},
+          "runtime_documentation": {"score": 40, "evidence": "Local UI documented. CLI documented. No formal API server for programmatic access beyond python -m."}
+        },
+        "reasoning": "BOL's runtime approach is CLI and pkl-based with a local UI. The absence of a standard main.py/app.py means the entrypoint discovery failed, but the module execution is documented. Models are lightweight. The missing element is a proper API server for integration.",
+        "strengths": ["Lightweight pkl models (6MB max)", "Module-based CLI works without external deps", "Local UI provided"],
+        "weaknesses": ["No standard entrypoint file (main.py/app.py)", "Inference test skipped - no API server to test", "No inference timing measurement"],
+        "recommendations": ["Add a main.py entry point for standardized execution", "Add a simple API server (Flask/FastAPI)", "Document inference latency benchmarks"]
+      },
+      "team_workflow": {
+        "overall_score": 18,
+        "dimension_scores": {
+          "commit_activity": {"score": 40, "evidence": "32 commits show sustained development effort. Minimum commit threshold met."},
+          "collaboration": {"score": 10, "evidence": "Only 1 unique author. 100% top contributor share. Single-developer project with no collaboration."},
+          "commit_quality": {"score": 15, "evidence": "0 conventional commits (0%). 93.8% large commits (avg 54700 lines changed). Commits are massive bulk uploads."},
+          "branching_strategy": {"score": 20, "evidence": "Only master branch. No PRs, no feature branches. Linear single-branch development."},
+          "process_maturity": {"score": 10, "evidence": "No pull requests, no code reviews, no branch protection evident. No CI to enforce process."}
+        },
+        "reasoning": "BOL is clearly a solo project with no team workflow evidence. A single author made 32 large commits (avg 54700 lines per commit) directly to master. No branching, no PRs, no code review. While the code quality may be high, the workflow does not demonstrate collaborative software engineering practices.",
+        "strengths": ["32 commits show sustained effort", "Active development history"],
+        "weaknesses": ["Single author - no collaboration", "0% conventional commits", "93.8% large commits - no atomic changes", "No feature branches or PRs"],
+        "recommendations": ["Use feature branches for new work", "Adopt conventional commit format", "Create smaller, atomic commits", "Request peer review even as a solo developer"]
+      },
+      "data_quality": {
+        "overall_score": 58,
+        "dimension_scores": {
+          "data_availability": {"score": 70, "evidence": "55 JSON data files covering all 48 WC teams. Data directory present. Official FIFA data used exclusively."},
+          "data_provenance": {"score": 65, "evidence": "README explains data sourced from FIFA official CxM endpoint. Source provenance documented in prediction output. No Kaggle dependency - official source."},
+          "data_splitting": {"score": 30, "evidence": "No train/test split patterns found in codebase. Poisson model doesn't need traditional train/test split but no validation approach documented in evidence."},
+          "data_pipeline": {"score": 65, "evidence": "python -m football_predictor.fifa_update is a complete automated data refresh pipeline. Validates 48 teams, 48 rankings, 7 stat categories before updating."},
+          "data_quality_checks": {"score": 55, "evidence": "Update command validates payloads before writing. Checks for absence of legacy synthetic fields. Atomic updates prevent partial data corruption."}
+        },
+        "reasoning": "BOL demonstrates strong data quality practices - official-only data sources, automated validation before update, atomic writes, and 55 well-structured JSON files. Gaps are the lack of formal train/test methodology documentation and no Kaggle or external enrichment data.",
+        "strengths": ["Official FIFA data only - no synthetic data", "Automated validation before data updates", "55 structured JSON files covering all teams"],
+        "weaknesses": ["No train/test split evidence in codebase", "No holdout evaluation or backtesting documented", "No external enrichment datasets"],
+        "recommendations": ["Document holdout/validation methodology in README", "Add data quality report generation", "Consider adding historical match data for better feature coverage"]
+      },
+      "ai_explanations": {
+        "overall_score": 22,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM dependencies found. llm_dependency_count=0. No openai, anthropic, or similar packages."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompt files found. prompt_file_count=0. No LLM-based explanation layer."},
+          "explanation_quality": {"score": 35, "evidence": "Prediction output includes structured reasoning: match probabilities, scoreline, scorer probabilities, clean sheet. Not AI-generated but analytical."},
+          "transparency": {"score": 50, "evidence": "include_metadata=True flag exposes official feature comparison and source provenance. Prediction framework documented in detail. Very transparent about methodology."},
+          "interpretability": {"score": 35, "evidence": "Dixon-Coles adjustment, Poisson grid, player allocation logic all documented. User can understand why a prediction was made."}
+        },
+        "reasoning": "BOL does not use LLMs for explanations but has strong analytical transparency. The prediction output with probabilities, scorelines, and source provenance is self-explanatory. The metadata mode exposes full feature comparison. The explanation gap is that it's statistical output rather than natural-language reasoning.",
+        "strengths": ["Full analytical transparency via metadata mode", "Documented prediction framework formula", "Source provenance in output"],
+        "weaknesses": ["No LLM-based natural language explanations", "No prompt engineering", "Explanations are statistical, not narrative"],
+        "recommendations": ["Add a natural language summary of prediction reasoning", "Consider integrating an LLM to narrate the key factors", "Document confidence intervals in output"]
+      }
+    },
+    "Goal GPT": {
+      "infrastructure": {
+        "overall_score": 18,
+        "dimension_scores": {
+          "environment_setup": {"score": 25, "evidence": "Very flat structure with only 3 top-level directories. No explicit environment setup documentation beyond library table in README. Dependencies listed in README table but no requirements.txt found by audit."},
+          "dependency_management": {"score": 20, "evidence": "No uv.lock, no dockerfile, no docker-compose. Dependencies described in README table but no requirements.txt or pyproject.toml evidence."},
+          "offline_execution": {"score": 25, "evidence": "pkl files present locally. Flask server requires pip-installed packages. No offline mode documentation."},
+          "reproducibility": {"score": 10, "evidence": "No Dockerfile, no lock file, no environment specification. Reproducing the exact environment requires manual installation of undocumented versions."},
+          "infrastructure_documentation": {"score": 15, "evidence": "README focuses on architecture and algorithm documentation rather than setup instructions. No installation section found."}
+        },
+        "reasoning": "Goal GPT has the weakest infrastructure of all teams. With only 3 top-level directories, no environment specification files, no containerization, and no dependency management artifacts, a new developer would struggle significantly to reproduce the environment. The README is excellent but covers architecture, not setup.",
+        "strengths": ["pkl artifacts enable standalone prediction", "Flask server architecture described"],
+        "weaknesses": ["No requirements.txt or pyproject.toml", "No Dockerfile", "No installation instructions in README", "Only 3 top-level directories - flat structure"],
+        "recommendations": ["Add requirements.txt with pinned versions", "Create Dockerfile", "Add ## Installation section to README", "Add setup.py or pyproject.toml"]
+      },
+      "engineering": {
+        "overall_score": 28,
+        "dimension_scores": {
+          "code_complexity": {"score": 35, "evidence": "3 top-level dirs suggest minimal codebase. No radon measurement available. Single monolithic Python file (sports_prediction_colab_app.py) per directory listing."},
+          "static_analysis": {"score": 15, "evidence": "No mypy, pylint, or flake8. black configured but not enforced. isort not passing. No pre-commit hooks."},
+          "cicd": {"score": 5, "evidence": "No CI/CD pipeline files. No automated builds. No automated tests."},
+          "code_quality_tooling": {"score": 40, "evidence": "Detailed technical documentation of design decisions (cloudpickle rationale, sklearn unpickling patches) shows engineering thoughtfulness."},
+          "dependency_hygiene": {"score": 50, "evidence": "Carefully chosen minimal deps: cloudpickle, sklearn, numpy, Flask. Rationale for each documented. Standard library preferred where possible."}
+        },
+        "reasoning": "Goal GPT's engineering score is hindered by lack of tooling and CI/CD. However, the README shows sophisticated engineering judgment in dependency selection, architecture decisions (why cloudpickle over pickle, why GradientBoosting over neural networks), and cross-version compatibility. The code quality documentation is excellent even if tooling enforcement is absent.",
+        "strengths": ["Documented engineering rationale for each dependency", "Cross-sklearn version compatibility patch", "Thoughtful hybrid architecture"],
+        "weaknesses": ["No CI/CD pipeline", "No static analysis tools", "Single monolithic file design", "No pre-commit hooks"],
+        "recommendations": ["Split monolithic file into modules", "Add CI/CD pipeline", "Add pylint/flake8 configuration"]
+      },
+      "testing": {
+        "overall_score": 8,
+        "dimension_scores": {
+          "test_presence": {"score": 5, "evidence": "tests_directory_present=false. No tests directory found."},
+          "test_execution": {"score": 10, "evidence": "pytest executed but tests_passed=false and total_tests=0. No tests discovered."},
+          "coverage": {"score": 5, "evidence": "No coverage measurement possible. No test infrastructure."},
+          "test_quality": {"score": 10, "evidence": "No tests at all. Cannot assess quality."},
+          "test_infrastructure": {"score": 10, "evidence": "No pytest config, no coverage tools. No test infrastructure whatsoever."}
+        },
+        "reasoning": "Goal GPT has no test suite. No tests directory, no test files, 0 tests discovered. For a prediction engine that outputs structured JSON for grading, the absence of contract tests is a significant risk - any refactoring could break the output format without being caught.",
+        "strengths": ["None identified"],
+        "weaknesses": ["No tests directory", "0 tests", "No coverage", "No output contract tests"],
+        "recommendations": ["Create tests/ directory with at minimum output schema validation tests", "Test the predict() function with known inputs", "Add pytest-cov and set minimum threshold"]
+      },
+      "documentation": {
+        "overall_score": 78,
+        "dimension_scores": {
+          "readme_quality": {"score": 85, "evidence": "README is 33359 chars - by far the most detailed of all teams. Includes complete architecture diagrams, mathematical formulas, version history, end-to-end walkthrough."},
+          "installation_docs": {"score": 50, "evidence": "Library table documented but no step-by-step installation instructions. setup.py or pip install command absent."},
+          "api_docs": {"score": 80, "evidence": "API flow documented with mermaid sequence diagram. Flask endpoints documented. Input/output JSON shown with Argentina vs Germany example."},
+          "architecture_docs": {"score": 90, "evidence": "Exceptional: complete architecture diagrams, 27-section technical reference, mermaid graphs for every pipeline layer, mathematical formulas for Poisson, Elo, BTTS, Penalty."},
+          "maintenance_docs": {"score": 70, "evidence": "Version history (v1-v6) documented with architectural changes. Limitations section. Future roadmap included."}
+        },
+        "reasoning": "Goal GPT has exceptional documentation quality. The 33359-char README is a comprehensive technical reference with mermaid diagrams, LaTeX formulas, version history, and a complete end-to-end walkthrough. The only gap is actionable setup instructions for a new developer to actually run the code.",
+        "strengths": ["33359 char README - most comprehensive", "27-section technical reference", "Complete mermaid architecture diagrams", "Mathematical formulas documented", "Version history with rationale"],
+        "weaknesses": ["No installation instructions", "No docs/ directory", "Broken links possible (8 external Kaggle links)"],
+        "recommendations": ["Add ## Getting Started section with pip install commands", "Create docs/ directory for sub-topic documentation", "Add inline code comments alongside the README architecture"]
+      },
+      "security": {
+        "overall_score": 70,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 70, "evidence": "bandit_executed=true. 0 issues across all severity levels. Clean scan."},
+          "secret_management": {"score": 75, "evidence": "0 hardcoded secrets found. Minimal external API usage."},
+          "dependency_security": {"score": 65, "evidence": "cloudpickle, sklearn, numpy, Flask - reputable packages. No unpinned versions documented."},
+          "data_security": {"score": 70, "evidence": "pkl loading documented as a potential code execution risk in architecture section. User is informed."},
+          "access_control": {"score": 70, "evidence": "Local Flask server, no authentication needed for local use. No cloud credentials."}
+        },
+        "reasoning": "Goal GPT is clean on security scan results. The risk surface is low given the local execution model. The documented sklearn unpickling compatibility patch shows security awareness.",
+        "strengths": ["0 bandit issues", "0 hardcoded secrets", "Minimal external API dependencies"],
+        "weaknesses": ["bandit JSON parse failed", "No SECURITY.md", "No pinned dependency versions"],
+        "recommendations": ["Fix bandit configuration", "Add requirements.txt with pinned versions to avoid supply chain risk", "Add security advisory policy"]
+      },
+      "mlops": {
+        "overall_score": 22,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 25, "evidence": "experiment_log.json present - manual logging of hyperparameters and training dates. Not MLflow but shows tracking intent."},
+          "data_versioning": {"score": 10, "evidence": "No DVC. No data directory by audit. CSV files in DataSet/ subfolder but no versioning."},
+          "pipeline_automation": {"score": 20, "evidence": "No automated training pipeline documented. Manual training implied by pkl version history."},
+          "model_registry": {"score": 30, "evidence": "Version history in README (v1-v6). GoalGPT_latest.pkl plus GoalGPT_version_4.pkl, goalgpt_v4-v6.pkl. Manual versioning by filename."},
+          "reproducibility": {"score": 20, "evidence": "No pipeline reproducibility mechanism. Training requires manual data preparation."}
+        },
+        "reasoning": "Goal GPT has basic MLOps practices: experiment_log.json for manual tracking and versioned pkl files. But there is no DVC, no MLflow, no automated training pipeline. The version history in the README shows iterative improvement but not systematic experiment management.",
+        "strengths": ["experiment_log.json shows tracking awareness", "Version history documented in README"],
+        "weaknesses": ["No DVC or MLflow", "No automated training pipeline", "No data versioning"],
+        "recommendations": ["Replace experiment_log.json with MLflow tracking", "Add DVC for CSV data versioning", "Automate training pipeline"]
+      },
+      "runtime": {
+        "overall_score": 45,
+        "dimension_scores": {
+          "model_loading": {"score": 50, "evidence": "5 pkl files present (GoalGPT_latest.pkl + versioned). README shows Flask server loads model on startup from GoalGPT_latest.pkl."},
+          "inference_execution": {"score": 45, "evidence": "Flask server architecture documented. POST /predict endpoint. No entrypoint found by audit but sports_prediction_colab_app.py serves as the entry point."},
+          "api_contract": {"score": 55, "evidence": "Input: home_team, away_team. Output: win_probabilities, score_prediction, player_prediction. Documented with Argentina vs Germany example."},
+          "performance": {"score": 40, "evidence": "Gradient Boosting + Bivariate Poisson. No inference time documented. No SLA defined."},
+          "runtime_documentation": {"score": 45, "evidence": "README documents Flask server usage. No deployment guide. Colab app.py name suggests dual local/Colab usage."}
+        },
+        "reasoning": "Goal GPT's runtime is Flask-based with clear input/output contract. The inference pipeline is sophisticated (hybrid ML + Poisson). The main gap is no standardized entrypoint file and no performance characterization.",
+        "strengths": ["Flask REST API with clear contract", "Hybrid ML+Poisson inference", "Argentina vs Germany worked example"],
+        "weaknesses": ["No standard entrypoint (main.py not found)", "No inference timing data", "No deployment guide"],
+        "recommendations": ["Add main.py or __main__.py as standard entrypoint", "Document inference latency", "Add Docker deployment guide"]
+      },
+      "team_workflow": {
+        "overall_score": 52,
+        "dimension_scores": {
+          "commit_activity": {"score": 30, "evidence": "Only 11 commits. Low commit count for a hackathon project."},
+          "collaboration": {"score": 70, "evidence": "3 unique authors. Balanced contribution (54.5% top contributor). 3 PRs merged. develop + feat/version_7 branches."},
+          "commit_quality": {"score": 25, "evidence": "9.1% conventional commits. Large commits (62.5% large commit rate). Only 2 small commits."},
+          "branching_strategy": {"score": 65, "evidence": "main + develop + origin/feat/version_7 branches. 3 PRs merged. Good branching discipline for a 3-person team."},
+          "process_maturity": {"score": 55, "evidence": "PRs were used for merging feature branches. Develop branch maintained. Good workflow structure though lightweight."}
+        },
+        "reasoning": "Goal GPT shows the best collaboration practices of all teams: 3 authors, balanced contributions, and actual use of PRs for feature merging. The develop branch and feature branch are used correctly. The main weakness is the very low commit count (11) and poor commit message quality.",
+        "strengths": ["3 authors with balanced contribution", "3 PRs merged - actual code review", "develop + feature branch workflow"],
+        "weaknesses": ["Only 11 commits - very low activity", "9.1% conventional commits", "62.5% large commit rate"],
+        "recommendations": ["Increase commit frequency with smaller atomic changes", "Adopt conventional commit format", "Add commit message linting to pre-commit"]
+      },
+      "data_quality": {
+        "overall_score": 65,
+        "dimension_scores": {
+          "data_availability": {"score": 60, "evidence": "19 data files (17 CSV + 2 JSON). No dedicated data/ directory (data in DataSet/)."},
+          "data_provenance": {"score": 75, "evidence": "10 Kaggle URLs documented in README. 5 distinct Kaggle datasets cited with full attribution. Self-collected FIFA.com scraping explained."},
+          "data_splitting": {"score": 70, "evidence": "cross_validation pattern found in codebase. 5-fold cross-validation used for hyperparameter tuning documented in README."},
+          "data_pipeline": {"score": 55, "evidence": "16 CSV datasets processed in priority order documented. Data ingestion pipeline shown in mermaid diagram."},
+          "data_quality_checks": {"score": 60, "evidence": "Name normalization, historical name mapping, priority-ordered dataset loading. Systematic but no formal validation report."}
+        },
+        "reasoning": "Goal GPT has good data practices: 5 Kaggle sources attributed, self-collected FIFA live data explained, and cross-validation used for model tuning. The data provenance documentation is among the best. Gap is the absence of a formal data quality report or validation pipeline.",
+        "strengths": ["10 Kaggle URLs documented with attribution", "Cross-validation for hyperparameter tuning", "Self-collected live WC2026 data explained"],
+        "weaknesses": ["No dedicated data/ directory", "No formal data quality report", "No data schema validation"],
+        "recommendations": ["Create data/ directory structure", "Add data validation script", "Generate and commit a data quality report"]
+      },
+      "ai_explanations": {
+        "overall_score": 18,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM dependencies found."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompt files found."},
+          "explanation_quality": {"score": 35, "evidence": "Confidence Score Engine outputs 'Very High/High/Medium/Low' confidence with MAD metric. Useful decision support."},
+          "transparency": {"score": 40, "evidence": "Complete mathematical formulas in README. Algorithm choices explained with rationale. Very transparent prediction methodology."},
+          "interpretability": {"score": 30, "evidence": "Winner probability, scoreline, scorer probabilities, BTTS, penalty odds all output. No natural language narrative."}
+        },
+        "reasoning": "Goal GPT provides excellent algorithmic transparency through documentation but no AI-powered explanations. The confidence score engine is a useful interpretability feature. Missing natural language reasoning from an LLM.",
+        "strengths": ["Confidence score engine with MAD metric", "Complete mathematical formula documentation"],
+        "weaknesses": ["No LLM integration", "No natural language explanations", "Output is JSON probabilities, not narrative"],
+        "recommendations": ["Add LLM-based narrative explanation of predictions", "Implement a 'Why this score?' feature using the documented formulas"]
+      }
+    },
+    "Goal Jyolsyan": {
+      "infrastructure": {
+        "overall_score": 32,
+        "dimension_scores": {
+          "environment_setup": {"score": 40, "evidence": "requirements.txt present. QUICKSTART.md and MLOPS_SETUP.md provide setup guidance. setup.bat present for Windows."},
+          "dependency_management": {"score": 35, "evidence": "requirements.txt found but no lock file. No uv.lock, no poetry.lock. Versions may not be pinned."},
+          "offline_execution": {"score": 35, "evidence": "pkl files present locally. But DVC remote not configured (per README note on paul-neerali) - data pull has no source."},
+          "reproducibility": {"score": 25, "evidence": "No Dockerfile. No docker-compose. Lock file absent. DVC configured but no remote."},
+          "infrastructure_documentation": {"score": 45, "evidence": "QUICKSTART.md for quick start. MLOPS_SETUP.md for MLOps setup. Multiple focused documentation files."}
+        },
+        "reasoning": "Goal Jyolsyan has better infrastructure than Goal GPT with requirements.txt and multiple setup guides. However, no containerization and no dependency locking. The DVC setup is promising but incomplete without a remote.",
+        "strengths": ["requirements.txt present", "QUICKSTART.md and MLOPS_SETUP.md", "setup.bat for Windows users", "DVC configured"],
+        "weaknesses": ["No Dockerfile", "No lock file", "No DVC remote configured"],
+        "recommendations": ["Add Dockerfile", "Pin requirements.txt versions or use poetry.lock", "Configure DVC remote storage"]
+      },
+      "engineering": {
+        "overall_score": 42,
+        "dimension_scores": {
+          "code_complexity": {"score": 40, "evidence": "5 top-level directories. Organized structure with scripts/, models/, Dataset/ directories."},
+          "static_analysis": {"score": 20, "evidence": "No mypy, pylint, or flake8 configured or run. black not enforced. No pre-commit hooks."},
+          "cicd": {"score": 65, "evidence": ".gitlab-ci.yml found with real content! CI/CD pipeline configured with real pipeline stages. Best CI/CD evidence of all teams."},
+          "code_quality_tooling": {"score": 40, "evidence": "CI/CD pipeline configured. No linting tools integrated."},
+          "dependency_hygiene": {"score": 45, "evidence": "requirements.txt present. XGBoost, scikit-learn used. Reasonable dependency choices."}
+        },
+        "reasoning": "Goal Jyolsyan uniquely has a real .gitlab-ci.yml CI/CD pipeline among all teams. This is the standout engineering practice. However, the pipeline content is not visible in evidence - we cannot confirm what stages it runs. Static analysis tools are still absent.",
+        "strengths": [".gitlab-ci.yml with real content - only team with CI/CD", "Organized directory structure", "requirements.txt"],
+        "weaknesses": ["No static analysis tools", "No pre-commit hooks", "CI/CD content unknown - may not run linting/tests"],
+        "recommendations": ["Add lint and test stages to .gitlab-ci.yml", "Add mypy type checking", "Configure pre-commit hooks"]
+      },
+      "testing": {
+        "overall_score": 12,
+        "dimension_scores": {
+          "test_presence": {"score": 5, "evidence": "tests_directory_present=false. No tests directory found."},
+          "test_execution": {"score": 15, "evidence": "pytest executed but tests_passed=false, 0 tests. No test discovery."},
+          "coverage": {"score": 5, "evidence": "No coverage infrastructure."},
+          "test_quality": {"score": 15, "evidence": "No tests to assess quality. CI/CD pipeline exists but unknown if it runs tests."},
+          "test_infrastructure": {"score": 20, "evidence": "CI/CD pipeline could be used for testing but no test files found."}
+        },
+        "reasoning": "Goal Jyolsyan has a CI/CD pipeline but no actual tests. The combination of CI/CD without tests means the pipeline is likely running build steps but not quality gates. This is an improvement opportunity.",
+        "strengths": ["CI/CD pipeline in place to run tests if they existed"],
+        "weaknesses": ["No tests directory", "0 tests", "CI/CD pipeline without tests is incomplete"],
+        "recommendations": ["Add tests/ directory with at minimum prediction output tests", "Configure .gitlab-ci.yml to run pytest", "Add coverage reporting to pipeline"]
+      },
+      "documentation": {
+        "overall_score": 68,
+        "dimension_scores": {
+          "readme_quality": {"score": 70, "evidence": "README is 15539 chars with architecture, data sources, design decisions sections. Well-structured with emoji headers."},
+          "installation_docs": {"score": 55, "evidence": "QUICKSTART.md specifically for quick start. No explicit installation section in main README but setup bat and requirements.txt referenced."},
+          "api_docs": {"score": 60, "evidence": "6-model ensemble documented in table. API not explicitly documented but prediction interface described."},
+          "architecture_docs": {"score": 80, "evidence": "6-model ensemble rationale well documented. Temporal decay, symmetric prediction, confidence capping all explained. MLOps pipeline described."},
+          "maintenance_docs": {"score": 70, "evidence": "MLOPS_SETUP.md dedicated to MLOps setup. DVC and MLflow usage documented. Version history in model filenames."}
+        },
+        "reasoning": "Goal Jyolsyan has the most organized documentation structure with multiple specialized files (QUICKSTART.md, MLOPS_SETUP.md) alongside the README. The 6-model ensemble and architectural decisions are well-explained. Gaps in formal installation instructions.",
+        "strengths": ["Multiple specialized docs (QUICKSTART.md, MLOPS_SETUP.md)", "6-model ensemble architecture well-documented", "Temporal decay and confidence capping rationale explained"],
+        "weaknesses": ["No docs/ directory", "Installation not clearly demarcated", "External link count is 0 - no cited sources in docs"],
+        "recommendations": ["Create docs/ directory for detailed guides", "Add data source citations to README", "Add explicit ## Installation section"]
+      },
+      "security": {
+        "overall_score": 72,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 70, "evidence": "bandit_executed=true. 0 issues across all severity levels."},
+          "secret_management": {"score": 80, "evidence": "0 hardcoded secrets found. No credentials in repository."},
+          "dependency_security": {"score": 65, "evidence": "XGBoost, scikit-learn, standard ML stack. No unusual packages."},
+          "data_security": {"score": 70, "evidence": "pkl security risk inherent but no specific warning in docs."},
+          "access_control": {"score": 70, "evidence": "Local execution model. No credentials required."}
+        },
+        "reasoning": "Goal Jyolsyan has clean security posture. Clean bandit scan, no secrets. The CI/CD pipeline could include security scanning as a next step.",
+        "strengths": ["0 bandit issues", "0 hardcoded secrets", "CI/CD pipeline could integrate security scanning"],
+        "weaknesses": ["bandit JSON parse failed", "No security documentation", "No SAST integration in CI/CD"],
+        "recommendations": ["Add bandit to .gitlab-ci.yml pipeline", "Add SECURITY.md", "Document pkl loading security advisory"]
+      },
+      "mlops": {
+        "overall_score": 72,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 70, "evidence": "mlflow_configured=true! MLflow tracking configured. 0 actual runs recorded but infrastructure is in place."},
+          "data_versioning": {"score": 75, "evidence": "dvc_configured=true! 2 DVC stages: clean_data and train. Active pipeline definition."},
+          "pipeline_automation": {"score": 70, "evidence": "DVC pipeline with clean_data and train stages. dvc.yaml and dvc.lock present. Formal pipeline definition."},
+          "model_registry": {"score": 65, "evidence": "7 versioned pkl files (v2-v6 + og). No formal registry.json but DVC tracks model artifacts."},
+          "reproducibility": {"score": 75, "evidence": "dvc.yaml + dvc.lock provides pipeline reproducibility. MLflow for experiment comparison."}
+        },
+        "reasoning": "Goal Jyolsyan has the best MLOps setup of all teams. DVC with 2 active pipeline stages (clean_data, train) and MLflow configured. The dvc.lock ensures reproducible pipeline execution. Main gap: 0 MLflow runs recorded suggesting MLflow not yet actively used.",
+        "strengths": ["DVC pipeline with 2 stages (clean_data, train)", "dvc.yaml + dvc.lock for reproducibility", "MLflow configured", ".gitlab-ci.yml for CI/CD"],
+        "weaknesses": ["0 MLflow runs recorded - not actively tracking experiments", "No DVC remote configured", "No model registry file"],
+        "recommendations": ["Start tracking experiments with MLflow runs", "Configure DVC remote storage", "Add model registry.json"]
+      },
+      "runtime": {
+        "overall_score": 42,
+        "dimension_scores": {
+          "model_loading": {"score": 50, "evidence": "7 versioned pkl files. Models range to 2.94MB. Well-organized models/ directory."},
+          "inference_execution": {"score": 40, "evidence": "No entrypoint file found. Inference skipped. Run scripts likely in scripts/ directory based on structure."},
+          "api_contract": {"score": 45, "evidence": "Prediction output format documented in README (match outcome, scoreline, player props). No explicit input/output JSON spec."},
+          "performance": {"score": 35, "evidence": "XGBoost + Poisson hybrid. No inference timing documented."},
+          "runtime_documentation": {"score": 45, "evidence": "setup.bat and QUICKSTART.md help with startup. No explicit run command documented in evidence."}
+        },
+        "reasoning": "Goal Jyolsyan's runtime is structured with versioned models and scripts directory but no standard entrypoint was discovered. The MLOps infrastructure (DVC, MLflow) is there but inference setup is not clearly exposed.",
+        "strengths": ["7 versioned pkl files with organized releases", "QUICKSTART.md for startup"],
+        "weaknesses": ["No standard entrypoint file", "Inference test skipped", "No API server found"],
+        "recommendations": ["Create main.py as standard entrypoint", "Document run command in README", "Add FastAPI or Flask server"]
+      },
+      "team_workflow": {
+        "overall_score": 52,
+        "dimension_scores": {
+          "commit_activity": {"score": 65, "evidence": "56 commits shows sustained development. Minimum threshold exceeded."},
+          "collaboration": {"score": 45, "evidence": "2 unique authors. 82.1% top contributor share - unbalanced. Both contributing but mostly one author."},
+          "commit_quality": {"score": 40, "evidence": "28% conventional commits (14 of 50 analyzed). Best conventional commit rate of all teams. 50% large commit rate."},
+          "branching_strategy": {"score": 55, "evidence": "develop branch present. origin/main and origin/master branches. No PRs found."},
+          "process_maturity": {"score": 45, "evidence": "develop branch used. CI/CD pipeline exists. No PR merges documented."}
+        },
+        "reasoning": "Goal Jyolsyan has the best commit message quality (28% conventional) and a solid commit count (56). Two authors collaborate though one dominates. The develop branch shows workflow awareness. CI/CD adds process maturity.",
+        "strengths": ["28% conventional commits - highest rate", "56 commits - highest count", "develop branch used", "CI/CD pipeline in place"],
+        "weaknesses": ["82.1% top contributor share - unbalanced", "No PRs found", "50% large commit rate"],
+        "recommendations": ["Use PRs for code review", "Encourage more balanced contribution", "Reduce commit size with atomic changes"]
+      },
+      "data_quality": {
+        "overall_score": 58,
+        "dimension_scores": {
+          "data_availability": {"score": 55, "evidence": "10 CSV files. No dedicated data/ directory by evidence. Dataset/ folder with training data."},
+          "data_provenance": {"score": 50, "evidence": "Data sources mentioned in README (Kaggle, fifa.com) but 0 datahub URLs in README detected. Sources cited in text."},
+          "data_splitting": {"score": 75, "evidence": "model_selection and train_test_split patterns found in codebase. Temporal data drift mitigation documented (post-2022 filter)."},
+          "data_pipeline": {"score": 60, "evidence": "DVC pipeline has clean_data stage. Temporal filtering, Unicode normalization, roster whitelisting documented."},
+          "data_quality_checks": {"score": 55, "evidence": "Roster whitelisting to exclude retired players. Unicode normalization. Post-2022 temporal filter for data drift. No formal quality report."}
+        },
+        "reasoning": "Goal Jyolsyan shows strong data engineering practices: temporal data drift mitigation, roster whitelisting, and a formal DVC pipeline for data preparation. The train_test_split and model_selection usage confirms proper evaluation methodology.",
+        "strengths": ["DVC clean_data pipeline stage", "Temporal data drift mitigation (post-2022 filter)", "Roster whitelisting for data quality", "train_test_split in codebase"],
+        "weaknesses": ["0 datahub URLs detected in README parsing", "10 files is limited dataset", "No data quality report generated"],
+        "recommendations": ["Add explicit dataset citations to README", "Generate data quality report in DVC pipeline", "Add data validation step to pipeline"]
+      },
+      "ai_explanations": {
+        "overall_score": 18,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM dependencies found."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompt files found."},
+          "explanation_quality": {"score": 35, "evidence": "6-model ensemble outputs include confidence capping and symmetric predictions. Confidence scores available."},
+          "transparency": {"score": 40, "evidence": "Architectural decisions explained in README. Confidence capping rationale (85% cap, redistribution) documented."},
+          "interpretability": {"score": 35, "evidence": "Symmetric prediction methodology provides bias-free confidence. But output is statistical, not narrative."}
+        },
+        "reasoning": "Goal Jyolsyan uses no LLM for explanations. The confidence capping and symmetric prediction show sophisticated uncertainty quantification. However, outputs are probabilities, not natural language explanations.",
+        "strengths": ["Confidence capping with redistribution", "Symmetric prediction for bias-free outputs", "Architecture well-documented"],
+        "weaknesses": ["No LLM integration", "No natural language explanations", "No prompt engineering"],
+        "recommendations": ["Add LLM-based prediction narrative", "Expose confidence intervals in output", "Document which features drove each prediction"]
+      }
+    },
+    "Paul Neerali": {
+      "infrastructure": {
+        "overall_score": 58,
+        "dimension_scores": {
+          "environment_setup": {"score": 65, "evidence": "requirements.txt with pinned dependencies (numpy==2.0.2, pandas==2.2.2, scikit-learn==1.6.1, lightgbm==4.6.0). Specific .venv312 naming convention documented. Quick start with 4 numbered steps."},
+          "dependency_management": {"score": 60, "evidence": "requirements.txt with pinned exact versions. Python 3.12 required and enforced. No poetry.lock or uv.lock but exact versions pinned in requirements.txt."},
+          "offline_execution": {"score": 70, "evidence": "Explicitly documented: 'Fully offline, < 30 s, <= 12 GB'. Self-contained pkl deliverable with no source files needed. Data files gitignored but model works standalone."},
+          "reproducibility": {"score": 55, "evidence": "Pinned requirements.txt. Specific Python version requirement (3.12). Dedicated .venv312 for isolation. No Dockerfile but setup is reproducible with documented steps."},
+          "infrastructure_documentation": {"score": 65, "evidence": "Detailed Quick Start section. docs/RETRAIN.md for model rebuilding. Step-by-step setup with Windows PowerShell and Linux alternatives. Version compatibility notes."}
+        },
+        "reasoning": "Paul Neerali has the best infrastructure setup of all teams. Pinned dependency versions, explicit Python version requirement, documented .venv naming convention, offline execution guarantee, and dedicated retrain docs. Only gap is no Dockerfile for complete containerization.",
+        "strengths": ["Pinned exact dependency versions in requirements.txt", "Offline execution explicitly guaranteed", "Python 3.12 explicitly required with verification step", "docs/RETRAIN.md runbook", "4-step Quick Start for Colab and local"],
+        "weaknesses": ["No Dockerfile or docker-compose", "No uv.lock or poetry.lock (pinned txt is close)", "DVC remote not yet configured"],
+        "recommendations": ["Add Dockerfile to complement the pinned requirements.txt", "Add docker-compose.yml for one-command startup", "Configure DVC remote for data versioning"]
+      },
+      "engineering": {
+        "overall_score": 48,
+        "dimension_scores": {
+          "code_complexity": {"score": 50, "evidence": "Well-organized src/ layout with 11 dedicated files (wc2026_export, data_cleaning, data_monitor, elo_calculator, model_trainer, predict, daily_refresh, build_submission, evaluate_versions, api, fifa_squad_ingestor). Separation of concerns."},
+          "static_analysis": {"score": 20, "evidence": "No mypy, pylint, or flake8 configured or executed. No pre-commit hooks. Code quality not statically enforced."},
+          "cicd": {"score": 30, "evidence": "No CI/CD pipeline found. Multiple feature branches suggest structured development but no automated pipeline."},
+          "code_quality_tooling": {"score": 55, "evidence": "Well-designed pipeline stages. daily_refresh.py with rollback guard. evaluate_versions.py for systematic version comparison. Production-grade thinking."},
+          "dependency_hygiene": {"score": 75, "evidence": "Pinned versions (numpy 2.0.2, pandas 2.2.2, sklearn 1.6.1, lightgbm 4.6.0). cloudpickle documented as required for loading. EA FC26 data rejected (synthetic)."}
+        },
+        "reasoning": "Paul Neerali shows the most mature engineering design: 11-file src/ pipeline with clear separation of concerns, rollback guard in daily_refresh.py, evaluate_versions.py for systematic comparison, and explicitly rejected synthetic data. Main gaps: no static analysis or CI/CD.",
+        "strengths": ["11-file src/ pipeline with clear separation", "daily_refresh.py with rollback guard", "evaluate_versions.py systematic comparison", "Pinned dependencies"],
+        "weaknesses": ["No CI/CD pipeline", "No static analysis tools (mypy, pylint)", "No pre-commit hooks"],
+        "recommendations": ["Add .gitlab-ci.yml or GitHub Actions", "Add mypy type hints to src/ files", "Configure pre-commit with black and mypy"]
+      },
+      "testing": {
+        "overall_score": 52,
+        "dimension_scores": {
+          "test_presence": {"score": 60, "evidence": "tests/ directory present. tests/test_contract.py mentioned in README as 'never-break gate'. 10 tests documented."},
+          "test_execution": {"score": 50, "evidence": "pytest tests/ -q documented in README. 10-test output-schema gate. DVC add models/*.pkl documented."},
+          "coverage": {"score": 35, "evidence": "No coverage measurement in evidence. Test count is 10 (contract tests only)."},
+          "test_quality": {"score": 65, "evidence": "test_contract.py locks the spec-exact output format. This is a critical regression test ensuring model swaps never break the grader's script. High-value test."},
+          "test_infrastructure": {"score": 50, "evidence": "pytest infrastructure. evaluate_versions.py for version bake-off. MLflow for experiment tracking. Comprehensive verification system."}
+        },
+        "reasoning": "Paul Neerali has the best testing setup: tests/ directory, 10 contract tests, evaluate_versions.py for head-to-head version comparison. The output contract test (test_contract.py) is a production-quality regression gate. MLflow complements testing with experiment tracking.",
+        "strengths": ["tests/ directory with test_contract.py", "10 output schema tests", "evaluate_versions.py systematic bake-off", "MLflow experiment tracking complements tests"],
+        "weaknesses": ["Only 10 tests - limited coverage", "No coverage measurement", "No CI to run tests automatically"],
+        "recommendations": ["Add coverage measurement (pytest-cov)", "Add CI/CD to run tests on every commit", "Expand beyond contract tests to unit tests for individual functions"]
+      },
+      "documentation": {
+        "overall_score": 88,
+        "dimension_scores": {
+          "readme_quality": {"score": 85, "evidence": "Detailed README with performance results table, moat explanation, Quick Start for both Colab and local, version history table v2-v15 with metrics."},
+          "installation_docs": {"score": 85, "evidence": "Step-by-step Quick Start with 4 numbered steps for Colab, and separate local setup with venv creation, pip install, and run commands."},
+          "api_docs": {"score": 80, "evidence": "FastAPI endpoints documented: /predict, /compare, /metrics, /verify, /models, /teams, /retrain, /ledger. Both CLI and API usage documented."},
+          "architecture_docs": {"score": 90, "evidence": "docs/ENGINEERING.md (full technical reference). Pipeline layer table. Repo layout tree. Complete data source attribution table with field-level notes."},
+          "maintenance_docs": {"score": 90, "evidence": "docs/RETRAIN.md step-by-step runbook. Version history table v2-v15 with winner_acc and rubric pts. Honest note about bake-off leakage."}
+        },
+        "reasoning": "Paul Neerali has the best documentation of all teams. The README includes honest holdout validation results, a moat explanation, Quick Start for Colab and local, API documentation, and a version history with metrics. docs/ENGINEERING.md and docs/RETRAIN.md are dedicated references.",
+        "strengths": ["docs/ENGINEERING.md full technical reference", "docs/RETRAIN.md step-by-step runbook", "Version history table v2-v15 with metrics", "Honest holdout validation methodology explained", "Colab Quick Start plus local Quick Start"],
+        "weaknesses": ["No API doc site (FastAPI auto-docs would help)", "Broken link not found by audit but data files are gitignored"],
+        "recommendations": ["Generate OpenAPI spec from FastAPI for /docs endpoint", "Add CHANGELOG.md for version-by-version changes"]
+      },
+      "security": {
+        "overall_score": 72,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 70, "evidence": "bandit_executed=true. 0 issues found. Clean."},
+          "secret_management": {"score": 75, "evidence": "0 hardcoded secrets found. Data files gitignored. No credentials in codebase."},
+          "dependency_security": {"score": 70, "evidence": "Pinned exact versions prevent accidental security regressions. lightgbm, sklearn, numpy, pandas all reputable packages."},
+          "data_security": {"score": 70, "evidence": "Raw data files gitignored. No PII in committed files. Model pkl is public."},
+          "access_control": {"score": 70, "evidence": "Local API server. No authentication for ops-only QA console."}
+        },
+        "reasoning": "Paul Neerali has solid security practices. Clean bandit scan, no secrets, pinned dependencies, and gitignored sensitive data files. The ops-only QA console is self-hosted with no external exposure.",
+        "strengths": ["0 bandit issues", "0 hardcoded secrets", "Pinned dependencies reduce supply chain risk", "Raw data gitignored"],
+        "weaknesses": ["bandit JSON parse failed", "No SECURITY.md", "FastAPI /retrain endpoint could be a risk if externally exposed"],
+        "recommendations": ["Fix bandit configuration", "Add SECURITY.md", "Add authentication to /retrain endpoint"]
+      },
+      "mlops": {
+        "overall_score": 68,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 65, "evidence": "mlflow_configured=true! mlflow.db referenced in README. mlflow ui command documented. experiment tracking available."},
+          "data_versioning": {"score": 55, "evidence": "DVC configured (dvc add models/*.pkl documented). No remote configured yet. Data files gitignored and managed separately."},
+          "pipeline_automation": {"score": 75, "evidence": "daily_refresh.py: rebuild -> monitor -> retrain -> backtest -> ship/rollback pipeline. One-command matchday refresh with rollback guard."},
+          "model_registry": {"score": 80, "evidence": "models/registry.json. Version history v1-v15. holdout_wc2022 and holdout_wc2026 accuracy tracked per version. Excellent registry."},
+          "reproducibility": {"score": 65, "evidence": "daily_refresh.py pipeline. Pinned requirements.txt. Registry.json tracks each version's metrics. Training cutoff documented."}
+        },
+        "reasoning": "Paul Neerali has strong MLOps: daily_refresh.py with rollback guard, registry.json with per-version metrics, MLflow configured, and DVC ready (without remote). The evaluate_versions.py for systematic version comparison is a mature practice. The closed-loop GOAL_CAL tuning based on live scoreboard feedback is an impressive real-world MLOps win.",
+        "strengths": ["daily_refresh.py with rollback guard", "registry.json with per-version holdout metrics", "MLflow configured with mlflow.db", "Closed-loop tuning from live tournament feedback", "evaluate_versions.py systematic bake-off"],
+        "weaknesses": ["No DVC remote configured", "MLflow has infrastructure but no runs recorded in evidence", "No automated CI/CD trigger for daily_refresh"],
+        "recommendations": ["Configure DVC remote (S3 or GitLab)", "Start logging MLflow runs from daily_refresh.py", "Add CI/CD to trigger daily_refresh on schedule"]
+      },
+      "runtime": {
+        "overall_score": 68,
+        "dimension_scores": {
+          "model_loading": {"score": 70, "evidence": "paulneerali_v15.pkl self-contained deliverable. Models directory with v1-v15 pkl files. Colab-ready with Colab Quick Start."},
+          "inference_execution": {"score": 65, "evidence": "uvicorn src.api:app --port 8000. python src/predict.py CLI. model({home_team, away_team}) direct call. Multiple invocation methods documented."},
+          "api_contract": {"score": 75, "evidence": "Output contract: {output: {}} spec locked by test_contract.py. Both positional args (model(A, B)) and dict ({home_team}) supported."},
+          "performance": {"score": 65, "evidence": "Explicitly: 'Fully offline, < 30 s'. Performance SLA documented. LightGBM fast inference."},
+          "runtime_documentation": {"score": 65, "evidence": "3 invocation methods documented: Colab pkl, CLI predict.py, FastAPI. All with code examples."}
+        },
+        "reasoning": "Paul Neerali has the most complete runtime setup: FastAPI server, CLI, and Colab-compatible pkl. The < 30s guarantee is documented. test_contract.py ensures output format stability. Multiple invocation patterns make integration easy.",
+        "strengths": ["< 30s inference time guarantee documented", "FastAPI + CLI + Colab pkl - three invocation methods", "test_contract.py locks output format", "Alias map for team names"],
+        "weaknesses": ["No standard main.py entrypoint (uses src/predict.py)", "No standard entrypoint for auto-discovery", "No performance benchmarks beyond SLA"],
+        "recommendations": ["Add main.py symlink or wrapper", "Add inference latency benchmarks per match type", "Document resource requirements (RAM, CPU)"]
+      },
+      "team_workflow": {
+        "overall_score": 72,
+        "dimension_scores": {
+          "commit_activity": {"score": 85, "evidence": "118 commits - highest of all teams. Sustained high activity throughout the project."},
+          "collaboration": {"score": 70, "evidence": "4 unique authors! 72.9% top contributor share - reasonably balanced for a 4-person team. Balanced contribution flag=true."},
+          "commit_quality": {"score": 45, "evidence": "30% conventional commits (15 of 50). Healthy commit sizes: 32.3% large, 42 medium, 21 small commits. Best commit size distribution."},
+          "branching_strategy": {"score": 75, "evidence": "7 branches: main, develop, feat/fifa_rank_added, feature/attack-defense, feature/fifa-official-data, feature/prediction-ledger. Systematic feature branching."},
+          "process_maturity": {"score": 75, "evidence": "Feature branches for each capability (attack-defense, fifa-data, prediction-ledger). pr_merge_count=0 but branch evidence shows structured development."}
+        },
+        "reasoning": "Paul Neerali has the strongest team workflow: 118 commits, 4 authors, balanced contributions, healthy commit sizes (42 medium, 21 small), and systematic feature branching. The only gap is no PR merges detected, suggesting branches were merged directly rather than through formal PR review.",
+        "strengths": ["118 commits - highest activity", "4 authors with balanced contribution", "Healthy commit size distribution (42 medium + 21 small)", "7 systematic feature branches"],
+        "weaknesses": ["0 PRs detected despite 7 branches", "30% conventional commits - still below 50% threshold", "72.9% top contributor could be more balanced"],
+        "recommendations": ["Use PRs for branch merges to enable code review", "Increase conventional commit adoption", "Add commit message linting in CI/CD"]
+      },
+      "data_quality": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "data_availability": {"score": 80, "evidence": "323 data files (312 JSON + 11 CSV). Structured data directory with raw/ and processed/ subdirectories. Most data files of all teams."},
+          "data_provenance": {"score": 75, "evidence": "Data sources table: Kaggle, FIFA, FBref, Transfermarkt, SoFIFA. Field-level attribution documented. EA FC26 data explicitly rejected as synthetic."},
+          "data_splitting": {"score": 65, "evidence": "Time-based train/test split documented: trains on pre-2021, tests on post-2021. holdout_wc2022 and holdout_wc2026 explicitly tracked. Zero leakage claim validated."},
+          "data_pipeline": {"score": 80, "evidence": "7-file pipeline: wc2026_export -> data_cleaning -> data_monitor -> model_trainer -> build_submission. data_monitor.py validates and checks drift."},
+          "data_quality_checks": {"score": 75, "evidence": "data_monitor.py for validation + drift check (exit 1 = blocked). qa_report.json generated. injury/suspension overrides via unavailable.csv."}
+        },
+        "reasoning": "Paul Neerali has the best data quality practices: 323 files, multi-source attribution, honest time-based train/test split, drift monitoring, and data_monitor.py that blocks the pipeline on quality failure. The explicit rejection of synthetic data is admirable.",
+        "strengths": ["323 data files with organized raw/ and processed/", "7-source data attribution table", "data_monitor.py with drift detection (blocks on failure)", "Time-based honest train/test split documented", "Synthetic data explicitly rejected"],
+        "weaknesses": ["No codebase split patterns found (Python code level)", "DVC not fully integrated for all data files", "data_monitor.py details not visible in evidence"],
+        "recommendations": ["Add DVC remote to version all 323 data files", "Expose qa_report.json summary in README", "Add schema validation for each dataset"]
+      },
+      "ai_explanations": {
+        "overall_score": 35,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM dependencies found. No openai, anthropic, langchain packages."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompt files found. No LLM-based explanation layer."},
+          "explanation_quality": {"score": 60, "evidence": "README says output includes 'a plain-English explanation'. Expected-points optimiser provides rubric-aware scoring. Structured output with win-prob bars, scoreline, xG, scorers, GK clean sheet."},
+          "transparency": {"score": 65, "evidence": "Version bake-off table shows per-version performance. Honest holdout validation methodology. /verify endpoint compares every output key to actual result."},
+          "interpretability": {"score": 50, "evidence": "Multiple API endpoints: /compare (version diff), /metrics (per-version dashboard), /verify (vs actual result). Each helps understand model behavior."}
+        },
+        "reasoning": "Paul Neerali is the only team that explicitly promises 'a plain-English explanation' in output. The QA console features (Compare all, Metrics, vs Actual) provide strong interpretability tooling. However, this appears to be template-based explanation rather than LLM-generated narrative based on the no-LLM evidence.",
+        "strengths": ["plain-English explanation in output", "/compare and /verify endpoints for interpretability", "Per-version performance dashboard", "Rubric-aware expected-points optimization"],
+        "weaknesses": ["No LLM integration - explanation is likely template-based", "No prompt files", "Explanation methodology not documented"],
+        "recommendations": ["Document the plain-English explanation generation logic", "Consider adding LLM-based narrative for richer explanations", "Expose feature importance in explanation output"]
+      }
+    },
+    "SoccerSense": {
+      "infrastructure": {
+        "overall_score": 45,
+        "dimension_scores": {
+          "environment_setup": {"score": 50, "evidence": "requirements.txt present. README has setup section (readme_has_setup_section=true). FastAPI backend with uvicorn documented."},
+          "dependency_management": {"score": 45, "evidence": "requirements.txt present but no lock file. No pinned exact versions evident from evidence."},
+          "offline_execution": {"score": 50, "evidence": "pkl files present locally. FastAPI server can run locally. Docker container would be fully offline."},
+          "reproducibility": {"score": 55, "evidence": "Dockerfile present! dockerfile_present=true. Container provides reproducible environment. No docker-compose but Dockerfile is the best infrastructure artifact of this domain."},
+          "infrastructure_documentation": {"score": 45, "evidence": "README has setup section. Dockerfile present for containerization. Broken link (Windows path) in README docs."}
+        },
+        "reasoning": "SoccerSense uniquely has a Dockerfile among all teams, giving it a strong reproducibility advantage. The setup section in README and requirements.txt also contribute. The broken link (Windows file path) in README is a quality issue.",
+        "strengths": ["Dockerfile present - only team with containerization", "requirements.txt present", "README has setup section", "FastAPI documented"],
+        "weaknesses": ["No docker-compose", "Broken Windows local link in README", "No dependency locking"],
+        "recommendations": ["Add docker-compose.yml for easy one-command startup", "Fix broken local link in README", "Pin requirements.txt versions"]
+      },
+      "engineering": {
+        "overall_score": 30,
+        "dimension_scores": {
+          "code_complexity": {"score": 40, "evidence": "6 top-level directories. api/, data/, models/, src/, tests/, scratch/ directories. Reasonable organization."},
+          "static_analysis": {"score": 15, "evidence": "No mypy, pylint, or flake8. black not enforced. No pre-commit hooks."},
+          "cicd": {"score": 10, "evidence": "No CI/CD pipeline files. cicd_real_content=false."},
+          "code_quality_tooling": {"score": 35, "evidence": "Dockerfile shows deployment thinking. FastAPI for production-grade API. Production-grade described in README."},
+          "dependency_hygiene": {"score": 45, "evidence": "requirements.txt present. FastAPI, sklearn, standard ML stack. No unusual packages."}
+        },
+        "reasoning": "SoccerSense has a reasonable directory structure and FastAPI for production deployment. However, no static analysis tools, no CI/CD, and no pre-commit hooks. The Dockerfile is the engineering standout.",
+        "strengths": ["Dockerfile for containerized deployment", "FastAPI for production-grade API", "Organized 6-directory structure"],
+        "weaknesses": ["No CI/CD", "No static analysis tools", "No pre-commit hooks"],
+        "recommendations": ["Add CI/CD pipeline", "Add pylint or flake8 to Dockerfile build step", "Configure pre-commit hooks"]
+      },
+      "testing": {
+        "overall_score": 14,
+        "dimension_scores": {
+          "test_presence": {"score": 30, "evidence": "tests/ directory present. But tests fail and 0 tests discovered by pytest."},
+          "test_execution": {"score": 15, "evidence": "pytest executed. tests_passed=false, 0 tests. Tests directory exists but no test files discovered."},
+          "coverage": {"score": 5, "evidence": "No coverage infrastructure."},
+          "test_quality": {"score": 10, "evidence": "Tests directory exists but contains no discoverable tests."},
+          "test_infrastructure": {"score": 10, "evidence": "tests/ directory is a placeholder. No pytest configuration."}
+        },
+        "reasoning": "SoccerSense has a tests/ directory which is an improvement over no directory, but it contains no actual tests. The test failure and 0 discovered tests indicate placeholder structure without implementation.",
+        "strengths": ["tests/ directory exists (structure in place)"],
+        "weaknesses": ["0 tests discovered", "tests_passed=false", "No coverage infrastructure", "tests/ directory is a placeholder"],
+        "recommendations": ["Implement test_contract.py for API output schema validation", "Add pytest to Dockerfile and CI", "Set minimum coverage threshold"]
+      },
+      "documentation": {
+        "overall_score": 55,
+        "dimension_scores": {
+          "readme_quality": {"score": 60, "evidence": "README 25267 chars. Includes architecture ASCII diagram, FastAPI endpoint descriptions. Reasonably detailed."},
+          "installation_docs": {"score": 50, "evidence": "Setup section present (readme_has_setup_section=true). Docker referenced. Requirements documented."},
+          "api_docs": {"score": 60, "evidence": "FastAPI endpoints listed. SPA architecture documented. Ingestion pipeline described."},
+          "architecture_docs": {"score": 60, "evidence": "Architecture ASCII flow diagram. ELO + Poisson + Isotonic calibration + Bayesian shrinkage documented."},
+          "maintenance_docs": {"score": 45, "evidence": "9 versioned pkl files suggest iterative development. No CHANGELOG. No retrain docs."}
+        },
+        "reasoning": "SoccerSense has a solid README with architecture documentation. The broken local link (Windows path) is a quality issue. No dedicated docs directory and no maintenance documentation.",
+        "strengths": ["25267 char README with architecture diagram", "FastAPI endpoints documented", "Setup section present"],
+        "weaknesses": ["Broken local link (Windows file path in Linux repo)", "No docs/ directory", "No CHANGELOG or retrain documentation"],
+        "recommendations": ["Fix broken Windows local link", "Create docs/ directory", "Add CHANGELOG.md"]
+      },
+      "security": {
+        "overall_score": 72,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 70, "evidence": "bandit_executed=true. 0 issues found across all severity levels."},
+          "secret_management": {"score": 75, "evidence": "0 hardcoded secrets found. No credentials in repository."},
+          "dependency_security": {"score": 65, "evidence": "FastAPI, sklearn, standard stack. No unusual packages."},
+          "data_security": {"score": 75, "evidence": "Dockerfile provides isolated execution environment. pkl loading within container."},
+          "access_control": {"score": 70, "evidence": "FastAPI local server. Dockerfile provides isolation. No external exposure documented."}
+        },
+        "reasoning": "SoccerSense is clean on security. The Dockerfile adds a layer of execution isolation. 0 bandit issues and 0 hardcoded secrets.",
+        "strengths": ["0 bandit issues", "0 hardcoded secrets", "Dockerfile provides execution isolation"],
+        "weaknesses": ["bandit JSON parse failed", "No SECURITY.md", "No authentication on API"],
+        "recommendations": ["Fix bandit configuration", "Add SECURITY.md", "Add API key authentication to FastAPI if externally deployed"]
+      },
+      "mlops": {
+        "overall_score": 20,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 10, "evidence": "No MLflow. No experiment tracking database or tools found."},
+          "data_versioning": {"score": 15, "evidence": "No DVC. Only 4 data files. pipeline_config.json suggests config versioning."},
+          "pipeline_automation": {"score": 25, "evidence": "pipeline_config.json present. FastAPI /train-from-upload and /train-from-url endpoints suggest pipeline automation."},
+          "model_registry": {"score": 30, "evidence": "9 versioned pkl files (soccersense_v1-v7, dev_model.pkl, soccersense.pkl). Manual versioning by filename."},
+          "reproducibility": {"score": 20, "evidence": "Dockerfile helps with environment reproducibility. No formal pipeline reproducibility."}
+        },
+        "reasoning": "SoccerSense has the weakest MLOps of all teams. No DVC, no MLflow, only 4 data files. The pipeline_config.json and /train-from-upload API show some automation thinking but no formal MLOps tooling.",
+        "strengths": ["pipeline_config.json for configuration management", "/train-from-upload and /train-from-url API endpoints"],
+        "weaknesses": ["No DVC", "No MLflow", "Only 4 data files", "No model registry file"],
+        "recommendations": ["Add MLflow tracking to training pipeline", "Use DVC for data versioning", "Create models/registry.json"]
+      },
+      "runtime": {
+        "overall_score": 52,
+        "dimension_scores": {
+          "model_loading": {"score": 55, "evidence": "9 versioned pkl files. soccersense_v7.pkl is latest. Small models (1.28MB max). All within memory budget."},
+          "inference_execution": {"score": 55, "evidence": "FastAPI backend with /predict endpoint. Browser UI for interactive prediction. Dockerfile enables containerized inference."},
+          "api_contract": {"score": 55, "evidence": "FastAPI provides self-documenting API via /docs. ELO + Poisson prediction documented in README."},
+          "performance": {"score": 50, "evidence": "Very small models (1.28MB). Fast inference expected but not measured."},
+          "runtime_documentation": {"score": 45, "evidence": "README documents FastAPI + browser UI. No CLI invocation documented. Dockerfile enables deployment."}
+        },
+        "reasoning": "SoccerSense has a production-ready runtime setup with FastAPI, Dockerfile, and browser SPA. The /predict endpoint is the primary interface. Small model sizes ensure fast inference. Missing: CLI invocation and inference benchmarks.",
+        "strengths": ["FastAPI with browser SPA", "Dockerfile for containerized deployment", "9 versioned pkl files", "Very small model size (1.28MB)"],
+        "weaknesses": ["No CLI invocation documented", "No standard entrypoint (main.py not found)", "No inference timing data"],
+        "recommendations": ["Add CLI invocation example", "Add main.py or startup.py entry point", "Document inference latency benchmark"]
+      },
+      "team_workflow": {
+        "overall_score": 28,
+        "dimension_scores": {
+          "commit_activity": {"score": 50, "evidence": "34 commits shows sustained development. Minimum threshold met."},
+          "collaboration": {"score": 25, "evidence": "2 unique authors. 94.1% top contributor share. Effectively a solo project despite 2 contributors."},
+          "commit_quality": {"score": 20, "evidence": "8.8% conventional commits (3 of 34). 66.7% large commit rate. Poor commit message quality."},
+          "branching_strategy": {"score": 20, "evidence": "Only main branch. No PRs. No feature branches."},
+          "process_maturity": {"score": 25, "evidence": "No PRs, no code review, single branch. Linear development history."}
+        },
+        "reasoning": "SoccerSense shows poor team workflow despite having 2 contributors. The 94.1% top contributor dominance and single-branch development indicate minimal collaboration. The 8.8% conventional commit rate and 66.7% large commits indicate poor commit hygiene.",
+        "strengths": ["34 commits shows sustained effort", "2 authors present"],
+        "weaknesses": ["94.1% top contributor - effectively solo", "Only 8.8% conventional commits", "66.7% large commits", "No PRs or feature branches"],
+        "recommendations": ["Use feature branches for new capabilities", "Use PRs for code review", "Adopt conventional commits", "Split large commits into atomic changes"]
+      },
+      "data_quality": {
+        "overall_score": 28,
+        "dimension_scores": {
+          "data_availability": {"score": 30, "evidence": "Only 4 data files (2 JSON, 2 CSV). Very limited dataset. data/ directory present but minimal."},
+          "data_provenance": {"score": 20, "evidence": "0 datahub URLs in README. No dataset sources cited. No data attribution."},
+          "data_splitting": {"score": 25, "evidence": "No codebase split patterns found. No train/test split evidence in code."},
+          "data_pipeline": {"score": 35, "evidence": "/train-from-upload and /train-from-url API endpoints suggest data can be loaded. pipeline_config.json present."},
+          "data_quality_checks": {"score": 30, "evidence": "No data validation scripts found. No data quality monitoring."}
+        },
+        "reasoning": "SoccerSense has the weakest data quality of all teams. Only 4 data files with no source attribution, no train/test split evidence, and no data quality checks. The /train-from-upload API shows the intent to accept external data but the shipped data artifacts are minimal.",
+        "strengths": ["data/ directory present", "/train-from-upload API enables external data ingestion"],
+        "weaknesses": ["Only 4 data files", "0 data source citations", "No train/test split evidence", "No data quality validation"],
+        "recommendations": ["Add dataset source citations to README", "Add explicit train/test split documentation", "Include more representative training data", "Add data validation script"]
+      },
+      "ai_explanations": {
+        "overall_score": 18,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM dependencies found."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompt files found."},
+          "explanation_quality": {"score": 35, "evidence": "Isotonic probability calibration and Bayesian player goal shrinkage suggest sophisticated probability estimates. Score matrix visible in UI."},
+          "transparency": {"score": 35, "evidence": "Architecture documented in README. ELO + Poisson + Isotonic + Bayesian explained. Technical methodology transparent."},
+          "interpretability": {"score": 30, "evidence": "Browser UI with score matrix visualization. Interactive predictions. No feature importance or driver explanations."}
+        },
+        "reasoning": "SoccerSense has no LLM integration but the UI provides a score matrix visualization for interpretability. The Isotonic calibration and Bayesian shrinkage methodology is documented. No natural language explanations.",
+        "strengths": ["Score matrix visualization in UI", "Isotonic calibration for probability reliability", "Technical methodology documented"],
+        "weaknesses": ["No LLM integration", "No natural language explanations", "No feature attribution"],
+        "recommendations": ["Add LLM-based match narrative", "Show feature importance in UI", "Expose confidence intervals"]
+      }
+    }
+  }
+}

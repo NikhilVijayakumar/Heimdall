@@ -1,11 +1,11 @@
 """
-render_charts.py — 7 chart functions producing PNG files via matplotlib.
+render_charts.py — 9 chart functions producing PNG files via matplotlib.
 Plus chart_to_base64() for embedding PNGs into HTML reports.
 
 Each function takes data + output path, produces one chart.
 Called by run_reporting.py after markdown template rendering.
 
-Chart catalog (7 types):
+Chart catalog (9 types):
   1. field_distribution    — team's score vs field distribution (per domain)
   2. rank_distribution     — all teams' scores for one domain
   3. det_sem_contribution  — weighted det/sem split for one domain
@@ -13,6 +13,8 @@ Chart catalog (7 types):
   5. model_spread          — dot-plot of semantic model scores (per domain)
   6. team_radar            — 10-spoke radar of team's domain scores
   7. domain_weights        — horizontal bar of scoring methodology weights
+  8. model_strictness      — bar chart comparing model means (analytics)
+  9. model_domain_heatmap  — heatmap of model × domain performance (analytics)
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -381,6 +383,110 @@ def chart_domain_weights(output_path):
 
 
 # ---------------------------------------------------------------------------
+# Chart 8: Model Strictness Comparison
+# ---------------------------------------------------------------------------
+
+def chart_model_strictness(model_stats, output_path):
+    """
+    Bar chart comparing model mean scores (strictness).
+    model_stats: dict of {model_name: {"mean": float, "std": float}}
+    Lower mean = stricter model.
+    """
+    _ensure_dir(output_path)
+
+    if not model_stats:
+        return
+
+    # Sort by mean ascending (strictest first)
+    sorted_models = sorted(model_stats.items(), key=lambda x: x[1]["mean"])
+    names = [m[0] for m in sorted_models]
+    means = [m[1]["mean"] for m in sorted_models]
+    stds = [m[1]["std"] for m in sorted_models]
+
+    fig, ax = plt.subplots(figsize=(7, max(3, len(names) * 0.5)))
+
+    y_pos = range(len(names))
+    bars = ax.barh(y_pos, means, xerr=stds, color=COLORS["primary"],
+                   edgecolor="white", linewidth=0.5, height=0.6,
+                   capsize=3, error_kw={"elinewidth": 1, "capthick": 1})
+
+    for bar, mean_val in zip(bars, means):
+        ax.text(bar.get_width() + 1, bar.get_y() + bar.get_height() / 2,
+                f"{mean_val:.1f}", va="center", fontsize=9, color=COLORS["text"])
+
+    ax.set_yticks(list(y_pos))
+    ax.set_yticklabels(names, fontsize=9)
+    ax.set_xlabel("Mean Score")
+    ax.set_title("Model Strictness Comparison (Lower = Stricter)", fontsize=11,
+                 fontweight="bold", color=COLORS["text"])
+    _apply_style(ax)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=150, bbox_inches="tight",
+                facecolor=COLORS["bg"])
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# Chart 9: Model Domain Heatmap
+# ---------------------------------------------------------------------------
+
+def chart_model_domain_heatmap(model_domain_data, output_path):
+    """
+    Heatmap of model × domain mean scores.
+    model_domain_data: dict of {model_name: {domain_name: {"mean": float}}}
+    """
+    _ensure_dir(output_path)
+
+    if not model_domain_data:
+        return
+
+    # Collect all domains and models
+    all_domains = set()
+    for model_data in model_domain_data.values():
+        all_domains.update(model_data.keys())
+    domains = sorted(all_domains)
+    models = sorted(model_domain_data.keys())
+
+    if not domains or not models:
+        return
+
+    # Build matrix
+    matrix = np.zeros((len(models), len(domains)))
+    for i, model in enumerate(models):
+        for j, domain in enumerate(domains):
+            matrix[i, j] = model_domain_data[model].get(domain, {}).get("mean", 0)
+
+    fig, ax = plt.subplots(figsize=(max(8, len(domains) * 0.8), max(3, len(models) * 0.5)))
+
+    im = ax.imshow(matrix, cmap="YlOrRd", aspect="auto", vmin=0, vmax=100)
+
+    ax.set_xticks(range(len(domains)))
+    ax.set_xticklabels([d.replace("_", " ")[:12] for d in domains], rotation=45, ha="right", fontsize=8)
+    ax.set_yticks(range(len(models)))
+    ax.set_yticklabels(models, fontsize=9)
+
+    # Add text annotations
+    for i in range(len(models)):
+        for j in range(len(domains)):
+            val = matrix[i, j]
+            text_color = "white" if val > 60 else "black"
+            ax.text(j, i, f"{val:.0f}", ha="center", va="center",
+                    fontsize=8, color=text_color)
+
+    ax.set_title("Model × Domain Performance Heatmap", fontsize=11,
+                 fontweight="bold", color=COLORS["text"])
+
+    cbar = fig.colorbar(im, ax=ax, shrink=0.8)
+    cbar.set_label("Mean Score", fontsize=9)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=150, bbox_inches="tight",
+                facecolor=COLORS["bg"])
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
 # CLI entrypoint — generate charts from a JSON spec
 # ---------------------------------------------------------------------------
 
@@ -457,6 +563,25 @@ def generate_charts(spec, output_dir):
     path = os.path.join(output_dir, "domain-weights.png")
     chart_domain_weights(path)
     written.append({"chart_key": "domain_weights", "team_name": None, "domain_key": None, "file_path": path})
+
+    # 8. Model strictness comparison (analytics)
+    if "model_strictness" in spec:
+        path = os.path.join(output_dir, "model-strictness.png")
+        chart_model_strictness(spec["model_strictness"], path)
+        written.append({"chart_key": "model_strictness", "team_name": None, "domain_key": None, "file_path": path})
+
+    # 9. Model domain heatmap (analytics)
+    if "model_domain_heatmap" in spec:
+        path = os.path.join(output_dir, "model-domain-heatmap.png")
+        chart_model_domain_heatmap(spec["model_domain_heatmap"], path)
+        written.append({"chart_key": "model_domain_heatmap", "team_name": None, "domain_key": None, "file_path": path})
+
+    # Team-specific model analytics charts
+    for team_name, data in spec.get("team_model_charts", {}).items():
+        if "model_scores" in data:
+            path = os.path.join(output_dir, f"{team_name}-model-scores.png")
+            chart_model_strictness(data["model_scores"], path)
+            written.append({"chart_key": "team_model_scores", "team_name": team_name, "domain_key": None, "file_path": path})
 
     print(f"Charts written to {output_dir}")
     return written

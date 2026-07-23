@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "common"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "usecase-3-calculate"))
 
-from db import get_conn, get_all_scores_as_dict, list_participants, get_domain_scores
+from hackathon_schema import get_conn, get_all_scores_as_dict, list_participants, get_domain_scores
 from statistics import run_z_adjustment
 from leaderboard import _load_weights, build_leaderboard, render_leaderboard_md
 from render_reports import render_all, build_chart_spec, render_html_all

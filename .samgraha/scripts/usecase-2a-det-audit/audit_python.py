@@ -83,6 +83,8 @@ def _count_top_level_dirs(repo_path):
     """
     Count top-level directories (excluding hidden dirs and known non-structure dirs).
     """
+    if not os.path.isdir(repo_path):
+        return 0
     count = 0
     for entry in os.listdir(repo_path):
         full = os.path.join(repo_path, entry)
@@ -414,7 +416,7 @@ def _run_black(repo_path):
         "--check",
         "--line-length=120",
         "--target-version=py310",
-        "--exclude=/(\.git|\.venv|venv|__pycache__|build|dist|tests|test)/",
+        r"--exclude=/(\.git|\.venv|venv|__pycache__|build|dist|tests|test)/",
         repo_path,
     ]
     

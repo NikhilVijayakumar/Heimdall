@@ -2,7 +2,8 @@
 render_reports.py — Render all 32 markdown + 32 HTML templates using chevron.
 
 Five markdown data-fetch functions, three HTML data-fetch extensions,
-one rule-narrative builder, one HTML rendering pipeline.
+one rule-narrative builder, one HTML rendering pipeline,
+plus model analytics data-fetch functions.
 """
 import sys
 import chevron
@@ -13,6 +14,7 @@ from render_charts import chart_to_base64
 
 # evaluate_rules lives in usecase-2a-det-audit/ — add to path for lazy imports
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "usecase-2a-det-audit"))
+# model_analytics is in common/ — already in path when this module loads
 
 SYSTEM_DIR = os.path.join(os.path.dirname(__file__), "..", "..")
 TEMPLATES_DIR = os.path.join(SYSTEM_DIR, "templates", "reports")
@@ -159,9 +161,16 @@ def fetch_summary_data(conn, participant_id, domain_name, domain_stats, adjusted
 
     final_domain_score = team_adj.get("adjusted_score", raw_merge)
 
+    # Get display name from domains table
+    domain_row = conn.execute("SELECT display_name FROM hackathon_domains WHERE id=?", (domain_id,)).fetchone()
+    domain_display_name = domain_row["display_name"] if domain_row else domain_name.replace("_", " ").title()
+
     return {
         "repo_name": repo_name,
         "evaluation_date": _now(),
+        "domain_display_name": domain_display_name,
+        "det_weight": det_w,
+        "sem_weight": sem_w,
         "scores": {
             "deterministic": det_score,
             "semantic": sem_mean,
@@ -344,7 +353,31 @@ def render_all(conn, standard, output_dir, results, domain_stats, adjusted_score
 
         print(f"  {tname}: 30 domain templates rendered")
 
-    print(f"\nTotal: {1 + len(participants) * 31} markdown files written to {output_dir}")
+    # 3. Model analytics (global view)
+    ma_data = fetch_model_analytics_data(conn, standard)
+    ma_template_path = os.path.join(TEMPLATES_DIR, "markdown", "model-analytics.md")
+    if os.path.isfile(ma_template_path):
+        with open(ma_template_path, "r", encoding="utf-8-sig") as f:
+            ma_template = f.read()
+        ma_md = chevron.render(ma_template, ma_data)
+        with open(os.path.join(output_dir, "model-analytics.md"), "w", encoding="utf-8") as f:
+            f.write(ma_md)
+        print("  model-analytics.md")
+
+    # 4. Per-team model analytics
+    for p in participants:
+        tname = p["team_name"]
+        tma_data = fetch_team_model_analytics_data(conn, tname, standard)
+        tma_template_path = os.path.join(TEMPLATES_DIR, "markdown", "team-model-analytics.md")
+        if os.path.isfile(tma_template_path):
+            with open(tma_template_path, "r", encoding="utf-8-sig") as f:
+                tma_template = f.read()
+            tma_md = chevron.render(tma_template, tma_data)
+            with open(os.path.join(output_dir, f"{tname}-model-analytics.md"), "w", encoding="utf-8") as f:
+                f.write(tma_md)
+            print(f"  {tname}-model-analytics.md")
+
+    print(f"\nTotal: {2 + len(participants) * 31} markdown files written to {output_dir}")
 
 
 # ---------------------------------------------------------------------------
@@ -430,6 +463,23 @@ def build_chart_spec(conn, results, domain_stats, adjusted_scores, weights_cfg):
     # Global rank distribution
     global_teams_data = [{"team": r["team"], "score": r["final_score"]} for r in results]
     spec["rank_charts"]["global"] = {"teams_data": global_teams_data}
+
+    # Model analytics charts
+    from model_analytics import compute_model_analytics
+    analytics = compute_model_analytics(conn, "python_hackathon")
+    if analytics["models"]:
+        spec["model_strictness"] = analytics["models"]
+        spec["model_domain_heatmap"] = analytics["domains"]
+
+    # Team-specific model analytics charts
+    spec["team_model_charts"] = {}
+    for p in participants:
+        tname = p["team_name"]
+        team_analytics = compute_model_analytics(conn, "python_hackathon")
+        if team_analytics["teams"].get(tname):
+            spec["team_model_charts"][tname] = {
+                "model_scores": team_analytics["models"],
+            }
 
     return spec
 
@@ -587,9 +637,355 @@ def fetch_leaderboard_html_data(conn, results, domain_stats, weights_cfg,
     base["narrative_blocks"] = sections or []
 
     # Rank chart
-    base["rank_chart_base64"] = rank_chart_b64 or ""
+    base["rank_chart_b64"] = rank_chart_b64 or ""
 
     return base
+
+
+# ---------------------------------------------------------------------------
+# Model analytics data-fetch functions
+# ---------------------------------------------------------------------------
+
+def fetch_model_analytics_data(conn, standard="python_hackathon"):
+    """
+    Data for model-analytics.md template.
+    Global view of all models across all teams and domains.
+    """
+    from model_analytics import compute_model_analytics
+    from hackathon_schema import get_all_domains
+    from datetime import datetime, timezone
+
+    analytics = compute_model_analytics(conn, standard)
+    models = analytics["models"]
+    domains = analytics["domains"]
+    rankings = analytics["rankings"]
+
+    if not models:
+        return {
+            "report_date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+            "total_models": 0,
+            "total_evaluations": 0,
+            "strictness_ranking": [],
+            "consistency_ranking": [],
+            "domains": [],
+            "model_matrix": [],
+            "domain_names": [],
+            "insights": [],
+        }
+
+    # Build strictness ranking
+    strictness_ranking = []
+    for i, model in enumerate(rankings.get("strictest", [])):
+        stats = models[model]
+        strictness_ranking.append({
+            "rank": i + 1,
+            "model": model,
+            "mean": stats["mean"],
+            "std": stats["std"],
+            "min": stats["min"],
+            "max": stats["max"],
+            "count": stats["count"],
+        })
+
+    # Build consistency ranking
+    consistency_ranking = []
+    for i, model in enumerate(rankings.get("most_consistent", [])):
+        stats = models[model]
+        consistency_ranking.append({
+            "rank": i + 1,
+            "model": model,
+            "std": stats["std"],
+            "mean": stats["mean"],
+            "count": stats["count"],
+        })
+
+    # Build domain breakdown
+    all_domains = get_all_domains(conn)
+    domain_list = []
+    for _domain_id, domain_key, dir_name in all_domains:
+        domain_name = domain_key.replace("_", " ").title()
+        domain_models = []
+        for model in sorted(domains.keys()):
+            if domain_key in domains[model]:
+                domain_models.append({
+                    "model": model,
+                    "mean": domains[model][domain_key]["mean"],
+                    "std": domains[model][domain_key]["std"],
+                    "count": domains[model][domain_key]["count"],
+                })
+        domain_list.append({
+            "domain_name": domain_name,
+            "models": domain_models,
+        })
+
+    # Build model comparison matrix
+    domain_names = [d["domain_name"] for d in domain_list]
+    model_matrix = []
+    for model in sorted(models.keys()):
+        scores = []
+        for d in domain_list:
+            domain_key = d["domain_name"].lower().replace(" ", "_")
+            score = domains.get(model, {}).get(domain_key, {}).get("mean", 0)
+            scores.append({"score": score, "css_class": _score_css(score)})
+        model_matrix.append({
+            "model": model,
+            "scores": scores,
+        })
+
+    # Generate insights
+    insights = _generate_model_insights(models, domains, rankings)
+
+    # Calculate totals
+    total_evaluations = sum(m["count"] for m in models.values())
+
+    return {
+        "report_date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "total_models": len(models),
+        "total_evaluations": total_evaluations,
+        "strictness_ranking": strictness_ranking,
+        "consistency_ranking": consistency_ranking,
+        "domains": domain_list,
+        "model_matrix": model_matrix,
+        "domain_names": domain_names,
+        "insights": insights,
+    }
+
+
+def fetch_team_model_analytics_data(conn, team_name, standard="python_hackathon"):
+    """
+    Data for team-model-analytics.md template.
+    Team-specific view of model scores.
+    """
+    from model_analytics import compute_team_model_analytics
+    from hackathon_schema import get_all_domains
+    from datetime import datetime, timezone
+
+    analytics = compute_team_model_analytics(conn, team_name, standard)
+    models = analytics["models"]
+    domains = analytics["domains"]
+    comparison = analytics.get("comparison", {})
+    global_means = comparison.get("global_means", {})
+
+    if not models:
+        return {
+            "team_name": team_name,
+            "report_date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+            "models": [],
+            "domains": [],
+            "model_names": [],
+            "domain_matrix": [],
+            "insights": [],
+        }
+
+    # Build models list with comparison
+    models_list = []
+    for model, stats in sorted(models.items()):
+        vs_global = stats.get("vs_global", 0)
+        vs_class = "positive" if vs_global > 0 else ("negative" if vs_global < 0 else "neutral")
+        models_list.append({
+            "model": model,
+            "mean": stats["mean"],
+            "min": stats["min"],
+            "max": stats["max"],
+            "count": stats["count"],
+            "global_mean": stats.get("global_mean", global_means.get(model, 0)),
+            "vs_global": vs_global,
+            "vs_class": vs_class,
+        })
+
+    # Build domains breakdown
+    all_domains = get_all_domains(conn)
+    domain_list = []
+    for _domain_id, domain_key, dir_name in all_domains:
+        domain_name = domain_key.replace("_", " ").title()
+        if domain_key in domains:
+            domain_models = []
+            for model, stats in sorted(domains[domain_key].items()):
+                global_mean = global_means.get(model, 0)
+                vs_global = round(stats["mean"] - global_mean, 2)
+                vs_class = "positive" if vs_global > 0 else ("negative" if vs_global < 0 else "neutral")
+                domain_models.append({
+                    "model": model,
+                    "mean": stats["mean"],
+                    "count": stats["count"],
+                    "global_mean": global_mean,
+                    "vs_global": vs_global,
+                    "vs_class": vs_class,
+                })
+            domain_list.append({
+                "domain_name": domain_name,
+                "models": domain_models,
+            })
+
+    # Build domain comparison matrix
+    model_names = sorted(models.keys())
+    domain_matrix = []
+    for d in domain_list:
+        domain_key = d["domain_name"].lower().replace(" ", "_")
+        scores = []
+        for model in model_names:
+            score = domains.get(domain_key, {}).get(model, {}).get("mean", 0)
+            scores.append({"score": score, "css_class": _score_css(score)})
+        domain_matrix.append({
+            "domain": d["domain_name"],
+            "scores": scores,
+        })
+
+    # Generate team-specific insights
+    insights = _generate_team_model_insights(team_name, models, domains, global_means)
+
+    return {
+        "team_name": team_name,
+        "report_date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "models": models_list,
+        "domains": domain_list,
+        "model_names": model_names,
+        "domain_matrix": domain_matrix,
+        "insights": insights,
+    }
+
+
+def _score_css(score):
+    """Return CSS class based on score value."""
+    if score >= 70:
+        return "high"
+    elif score <= 40:
+        return "low"
+    return ""
+
+
+def _generate_model_insights(models, domains, rankings):
+    """Generate key insights from model analytics.
+    
+    Note: Rankings only include models with count >= MIN_COUNT_THRESHOLD (5).
+    Insights will note when no models meet the threshold.
+    """
+    from model_analytics import MIN_COUNT_THRESHOLD
+    insights = []
+
+    if not models:
+        return insights
+
+    # Check if any models qualify for rankings
+    eligible_count = sum(1 for m in models.values() if m["count"] >= MIN_COUNT_THRESHOLD)
+    if eligible_count == 0:
+        insights.append({
+            "title": "Insufficient Data",
+            "description": f"No models have {MIN_COUNT_THRESHOLD}+ evaluations yet. Rankings and comparisons will appear once more data is collected.",
+        })
+        return insights
+
+    # Strictest model
+    strictest = rankings.get("strictest", [])
+    if strictest:
+        model = strictest[0]
+        stats = models[model]
+        insights.append({
+            "title": "Strictest Model",
+            "description": f"{model} has the lowest average score ({stats['mean']:.1f}) across {stats['count']} evaluations, making it the strictest judge.",
+        })
+
+    # Most generous model
+    most_generous = rankings.get("most_generous", [])
+    if most_generous:
+        model = most_generous[0]
+        stats = models[model]
+        insights.append({
+            "title": "Most Generous Model",
+            "description": f"{model} has the highest average score ({stats['mean']:.1f}) across {stats['count']} evaluations, making it the most generous judge.",
+        })
+
+    # Most consistent model
+    most_consistent = rankings.get("most_consistent", [])
+    if most_consistent:
+        model = most_consistent[0]
+        stats = models[model]
+        insights.append({
+            "title": "Most Consistent Model",
+            "description": f"{model} has the lowest score variance (std: {stats['std']:.1f}) across {stats['count']} evaluations, showing the most consistent scoring.",
+        })
+
+    # Model with widest spread (only among eligible models)
+    eligible_models = {m: s for m, s in models.items() if s["count"] >= MIN_COUNT_THRESHOLD}
+    if len(eligible_models) > 1:
+        widest_spread = max(eligible_models.items(), key=lambda x: x[1]["max"] - x[1]["min"])
+        model, stats = widest_spread
+        spread = stats["max"] - stats["min"]
+        insights.append({
+            "title": "Widest Score Spread",
+            "description": f"{model} has the widest score range ({spread:.1f} points) across {stats['count']} evaluations, indicating highly variable scoring.",
+        })
+
+    return insights
+
+
+def _generate_team_model_insights(team_name, models, domains, global_means):
+    """Generate team-specific insights from model analytics."""
+    insights = []
+
+    if not models:
+        return insights
+
+    # Find best and worst performing models for this team
+    best_model = max(models.items(), key=lambda x: x[1]["mean"])
+    worst_model = min(models.items(), key=lambda x: x[1]["mean"])
+
+    if best_model[0] != worst_model[0]:
+        insights.append({
+            "title": "Model Agreement Range",
+            "description": f"Models disagree on {team_name}'s performance: {best_model[0]} scored {best_model[1]['mean']:.1f} while {worst_model[0]} scored {worst_model[1]['mean']:.1f} (difference: {best_model[1]['mean'] - worst_model[1]['mean']:.1f} points).",
+        })
+
+    # Find domain with biggest model disagreement
+    max_disagreement_domain = None
+    max_disagreement = 0
+    for domain_key, domain_models in domains.items():
+        if len(domain_models) >= 2:
+            scores = [m["mean"] for m in domain_models.values()]
+            disagreement = max(scores) - min(scores)
+            if disagreement > max_disagreement:
+                max_disagreement = disagreement
+                max_disagreement_domain = domain_key.replace("_", " ").title()
+
+    if max_disagreement_domain:
+        insights.append({
+            "title": "Biggest Model Disagreement",
+            "description": f"Models disagree most on {max_disagreement_domain} (spread: {max_disagreement:.1f} points).",
+        })
+
+    # Compare to global averages (excluding this team's own scores)
+    above_global = []
+    below_global = []
+    no_comparison = []
+    for model, stats in models.items():
+        global_mean = global_means.get(model, 0)
+        if global_mean == 0:
+            # No other teams have data for this model yet
+            no_comparison.append(model)
+        elif stats["mean"] > global_mean:
+            above_global.append(model)
+        elif stats["mean"] < global_mean:
+            below_global.append(model)
+
+    if above_global:
+        insights.append({
+            "title": "Above Global Average",
+            "description": f"{team_name} scored above the global average (excluding own scores) with: {', '.join(above_global)}.",
+        })
+
+    if below_global:
+        insights.append({
+            "title": "Below Global Average",
+            "description": f"{team_name} scored below the global average (excluding own scores) with: {', '.join(below_global)}.",
+        })
+
+    if no_comparison and not above_global and not below_global:
+        insights.append({
+            "title": "No Comparison Available",
+            "description": f"No other teams have scored yet for models: {', '.join(no_comparison)}. Comparison will appear once more teams submit.",
+        })
+
+    return insights
 
 
 # ---------------------------------------------------------------------------
@@ -691,5 +1087,32 @@ def render_html_all(conn, standard, output_dir, results, domain_stats,
 
         print(f"  html/{tname}: 30 domain templates + summary rendered")
 
-    total = 1 + len(participants) * 31
+    # 3. Model analytics (global view)
+    ma_data = fetch_model_analytics_data(conn, standard)
+    ma_data["strictness_chart"] = _get_chart_b64("model-strictness")
+    ma_data["domain_chart"] = _get_chart_b64("model-domain-heatmap")
+    ma_template_path = os.path.join(TEMPLATES_DIR, "html", "model-analytics.html")
+    if os.path.isfile(ma_template_path):
+        with open(ma_template_path, "r", encoding="utf-8-sig") as f:
+            ma_template = f.read()
+        ma_html = chevron.render(ma_template, ma_data, partials_dict=partials)
+        with open(os.path.join(html_out, "model-analytics.html"), "w", encoding="utf-8") as f:
+            f.write(ma_html)
+        print("  html/model-analytics.html")
+
+    # 4. Per-team model analytics
+    for p in participants:
+        tname = p["team_name"]
+        tma_data = fetch_team_model_analytics_data(conn, tname, standard)
+        tma_data["team_chart"] = _get_chart_b64(f"{tname}-model-scores")
+        tma_template_path = os.path.join(TEMPLATES_DIR, "html", "team-model-analytics.html")
+        if os.path.isfile(tma_template_path):
+            with open(tma_template_path, "r", encoding="utf-8-sig") as f:
+                tma_template = f.read()
+            tma_html = chevron.render(tma_template, tma_data, partials_dict=partials)
+            with open(os.path.join(html_out, f"{tname}-model-analytics.html"), "w", encoding="utf-8") as f:
+                f.write(tma_html)
+            print(f"  html/{tname}-model-analytics.html")
+
+    total = 2 + len(participants) * 31
     print(f"\nTotal: {total} HTML files written to {html_out}")

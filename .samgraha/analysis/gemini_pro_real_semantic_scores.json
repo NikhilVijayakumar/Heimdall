@@ -1,0 +1,715 @@
+{
+  "model": "gemini-3.1-pro-real",
+  "teams": {
+    "BOL": {
+      "infrastructure": {
+        "overall_score": 45,
+        "dimension_scores": {
+          "environment_setup": {"score": 50, "evidence": "pyproject.toml present, clear README. No virtual environment enforcement."},
+          "dependency_management": {"score": 35, "evidence": "pyproject.toml found but no uv.lock, poetry.lock, or requirements.txt with pinned versions."},
+          "offline_execution": {"score": 60, "evidence": "Model artifacts local, but data ingestion requires live API access."},
+          "reproducibility": {"score": 30, "evidence": "Lacks containerization (Dockerfile) and strict dependency locking."},
+          "infrastructure_documentation": {"score": 70, "evidence": "Good setup guide and data update guide."}
+        },
+        "reasoning": "BOL relies too heavily on standard library without providing a reproducible environment. The lack of a Dockerfile or dependency lockfile hinders reproducibility, though documentation is strong.",
+        "strengths": ["Comprehensive infrastructure documentation", "Standard library focused"],
+        "weaknesses": ["No Dockerfile", "Missing lockfile for dependencies"],
+        "recommendations": ["Introduce a Dockerfile for reproducible builds", "Pin dependency versions"]
+      },
+      "engineering": {
+        "overall_score": 35,
+        "dimension_scores": {
+          "code_complexity": {"score": 50, "evidence": "8 directories indicating modularity, but no static analysis enforcement."},
+          "static_analysis": {"score": 15, "evidence": "No pylint, mypy, or flake8. Black is configured but not passing."},
+          "cicd": {"score": 5, "evidence": "Complete absence of CI/CD pipeline."},
+          "code_quality_tooling": {"score": 45, "evidence": "Configuration for formatting exists but isn't integrated."},
+          "dependency_hygiene": {"score": 60, "evidence": "Minimal external dependencies."}
+        },
+        "reasoning": "Despite a modular directory structure, BOL fails to enforce code quality through static analysis or CI/CD pipelines.",
+        "strengths": ["Logical module separation"],
+        "weaknesses": ["No CI/CD", "Static analysis tools absent or unenforced"],
+        "recommendations": ["Add GitHub Actions or GitLab CI", "Enforce black and mypy on commit"]
+      },
+      "testing": {
+        "overall_score": 30,
+        "dimension_scores": {
+          "test_presence": {"score": 45, "evidence": "Tests directory exists, unittest commands documented."},
+          "test_execution": {"score": 30, "evidence": "Pytest discovered 0 tests, suggesting non-standard test discovery or lack of actual tests."},
+          "coverage": {"score": 5, "evidence": "No coverage metrics available."},
+          "test_quality": {"score": 40, "evidence": "Validation relies on execution checks rather than granular unit tests."},
+          "test_infrastructure": {"score": 15, "evidence": "No CI test runner or pytest configuration."}
+        },
+        "reasoning": "The test suite appears superficial. While commands are documented, the automated discovery failure and lack of coverage metrics indicate testing maturity is low.",
+        "strengths": ["Validation commands documented"],
+        "weaknesses": ["Zero tests discovered by pytest", "No test coverage"],
+        "recommendations": ["Migrate tests to be pytest-compatible", "Implement coverage reporting"]
+      },
+      "documentation": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "readme_quality": {"score": 80, "evidence": "Comprehensive README with usage examples."},
+          "installation_docs": {"score": 70, "evidence": "Clear setup steps although lacks formal sectioning."},
+          "api_docs": {"score": 65, "evidence": "CLI interface documented well."},
+          "architecture_docs": {"score": 85, "evidence": "Dedicated markdown files for framework and data updates."},
+          "maintenance_docs": {"score": 70, "evidence": "Data update workflows well documented."}
+        },
+        "reasoning": "BOL provides excellent documentation with specific guides for data updates and prediction methodology. It is highly readable and informative.",
+        "strengths": ["Detailed framework and update documentation", "Clear CLI examples"],
+        "weaknesses": ["Lacks formal API reference"],
+        "recommendations": ["Add troubleshooting section", "Formalize installation steps"]
+      },
+      "security": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 70, "evidence": "Bandit executed with 0 issues."},
+          "secret_management": {"score": 85, "evidence": "No hardcoded secrets, clear warnings about .env files."},
+          "dependency_security": {"score": 60, "evidence": "Minimal dependencies reduce attack surface, but lack of pinning is a risk."},
+          "data_security": {"score": 75, "evidence": "Security warnings regarding pickle files present in docs."},
+          "access_control": {"score": 80, "evidence": "No sensitive IAM required."}
+        },
+        "reasoning": "Security posture is strong due to minimal dependencies and good secret management practices, though dependency pinning is needed.",
+        "strengths": ["No hardcoded secrets", "Pickle security risk documented"],
+        "weaknesses": ["Dependencies not pinned"],
+        "recommendations": ["Pin dependencies to prevent supply chain attacks"]
+      },
+      "mlops": {
+        "overall_score": 40,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 15, "evidence": "No MLflow or similar tool."},
+          "data_versioning": {"score": 40, "evidence": "No DVC, but manual data tracking exists."},
+          "pipeline_automation": {"score": 55, "evidence": "Python script automates data updates."},
+          "model_registry": {"score": 50, "evidence": "Manual JSON registry tracks model versions."},
+          "reproducibility": {"score": 40, "evidence": "Self-contained pickle files provide artifact reproducibility."}
+        },
+        "reasoning": "MLOps practices are manual but functional. A custom registry and update script work, but lack industry-standard tools like MLflow or DVC.",
+        "strengths": ["Automated data update script", "Manual model registry"],
+        "weaknesses": ["No formal experiment tracking", "No data versioning tool"],
+        "recommendations": ["Adopt MLflow for tracking", "Implement DVC for data"]
+      },
+      "runtime": {
+        "overall_score": 50,
+        "dimension_scores": {
+          "model_loading": {"score": 60, "evidence": "Lightweight model artifacts versioned effectively."},
+          "inference_execution": {"score": 55, "evidence": "CLI invocation works, but no standard entrypoint script found."},
+          "api_contract": {"score": 60, "evidence": "Input/output JSON schema is documented."},
+          "performance": {"score": 45, "evidence": "Standard library inference should be fast, but unmeasured."},
+          "runtime_documentation": {"score": 40, "evidence": "Only local CLI UI is provided."}
+        },
+        "reasoning": "The runtime is functional via CLI, but lacks a standard API server (FastAPI/Flask) or standard entrypoint (main.py).",
+        "strengths": ["Lightweight models", "CLI works offline"],
+        "weaknesses": ["No API server", "No standard main.py"],
+        "recommendations": ["Provide a REST API", "Add a standard entrypoint"]
+      },
+      "team_workflow": {
+        "overall_score": 25,
+        "dimension_scores": {
+          "commit_activity": {"score": 45, "evidence": "Sustained commit history."},
+          "collaboration": {"score": 15, "evidence": "Solo developer effort."},
+          "commit_quality": {"score": 20, "evidence": "Large, non-conventional commits."},
+          "branching_strategy": {"score": 20, "evidence": "Development directly on master branch."},
+          "process_maturity": {"score": 15, "evidence": "No PRs or code reviews."}
+        },
+        "reasoning": "The project exhibits typical solo-developer anti-patterns: huge commits directly to master with no code review.",
+        "strengths": ["Consistent commit history"],
+        "weaknesses": ["No collaboration", "No feature branches", "Large commits"],
+        "recommendations": ["Adopt feature branching and PRs even for solo work"]
+      },
+      "data_quality": {
+        "overall_score": 60,
+        "dimension_scores": {
+          "data_availability": {"score": 75, "evidence": "Extensive JSON data covering all teams."},
+          "data_provenance": {"score": 70, "evidence": "Official FIFA data sources documented."},
+          "data_splitting": {"score": 30, "evidence": "No validation/test split methodology documented in code."},
+          "data_pipeline": {"score": 60, "evidence": "Custom automated update script validates payload."},
+          "data_quality_checks": {"score": 55, "evidence": "Basic validation checks present in update script."}
+        },
+        "reasoning": "Data quality is good with official sources and automated ingestion, but lacks formal evaluation splits or data quality reporting.",
+        "strengths": ["Official data sources", "Automated ingestion with validation"],
+        "weaknesses": ["No train/test split documentation"],
+        "recommendations": ["Document model evaluation methodology"]
+      },
+      "ai_explanations": {
+        "overall_score": 25,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLMs utilized."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompts found."},
+          "explanation_quality": {"score": 40, "evidence": "Analytical probability outputs and structured reasoning."},
+          "transparency": {"score": 55, "evidence": "Methodology is well documented."},
+          "interpretability": {"score": 40, "evidence": "Provides probabilities but no natural language narrative."}
+        },
+        "reasoning": "While algorithmically transparent, the solution lacks AI-driven natural language explanations.",
+        "strengths": ["Transparent statistical methodology"],
+        "weaknesses": ["No LLM integration for narrative"],
+        "recommendations": ["Incorporate LLM to translate probabilities into narrative"]
+      }
+    },
+    "Goal GPT": {
+      "infrastructure": {
+        "overall_score": 25,
+        "dimension_scores": {
+          "environment_setup": {"score": 30, "evidence": "Dependencies listed in README but no formal requirements.txt."},
+          "dependency_management": {"score": 20, "evidence": "No lockfiles or requirements.txt."},
+          "offline_execution": {"score": 40, "evidence": "Flask server runs locally with pickled models."},
+          "reproducibility": {"score": 15, "evidence": "Manual setup required, no containerization."},
+          "infrastructure_documentation": {"score": 25, "evidence": "Excellent architecture docs but poor setup docs."}
+        },
+        "reasoning": "Infrastructure is severely lacking. Without a requirements.txt or Dockerfile, reproducing the execution environment is a manual, error-prone process.",
+        "strengths": ["Local execution possible"],
+        "weaknesses": ["No requirements.txt", "No Dockerfile"],
+        "recommendations": ["Create requirements.txt", "Add Dockerfile"]
+      },
+      "engineering": {
+        "overall_score": 30,
+        "dimension_scores": {
+          "code_complexity": {"score": 30, "evidence": "Monolithic script design."},
+          "static_analysis": {"score": 15, "evidence": "No linting or static analysis tools."},
+          "cicd": {"score": 5, "evidence": "No CI/CD."},
+          "code_quality_tooling": {"score": 45, "evidence": "Strong engineering rationale documented despite lack of tooling."},
+          "dependency_hygiene": {"score": 55, "evidence": "Carefully chosen dependencies."}
+        },
+        "reasoning": "Engineering tooling is absent, and the codebase relies heavily on monolithic scripts. However, documented engineering decisions show maturity.",
+        "strengths": ["Documented rationale for technical decisions"],
+        "weaknesses": ["Monolithic code", "No CI/CD or linting"],
+        "recommendations": ["Refactor into modular packages", "Implement CI/CD"]
+      },
+      "testing": {
+        "overall_score": 10,
+        "dimension_scores": {
+          "test_presence": {"score": 5, "evidence": "No test directory or files."},
+          "test_execution": {"score": 10, "evidence": "0 tests discovered."},
+          "coverage": {"score": 5, "evidence": "No coverage."},
+          "test_quality": {"score": 10, "evidence": "Cannot evaluate non-existent tests."},
+          "test_infrastructure": {"score": 10, "evidence": "No test framework configured."}
+        },
+        "reasoning": "Complete absence of automated testing introduces significant regression risk.",
+        "strengths": ["None"],
+        "weaknesses": ["No tests"],
+        "recommendations": ["Implement test suite using pytest"]
+      },
+      "documentation": {
+        "overall_score": 85,
+        "dimension_scores": {
+          "readme_quality": {"score": 90, "evidence": "Extremely detailed architecture and methodology documentation."},
+          "installation_docs": {"score": 55, "evidence": "Lacks actionable installation commands."},
+          "api_docs": {"score": 85, "evidence": "API flow and endpoints clearly diagrammed."},
+          "architecture_docs": {"score": 95, "evidence": "Mermaid diagrams and LaTeX math formulas included."},
+          "maintenance_docs": {"score": 80, "evidence": "Detailed version history and roadmap."}
+        },
+        "reasoning": "Goal GPT provides world-class architecture documentation, though it overlooks basic installation instructions.",
+        "strengths": ["Exceptional architecture documentation", "Mermaid diagrams"],
+        "weaknesses": ["Missing basic setup instructions"],
+        "recommendations": ["Add explicit setup commands (e.g., pip install -r requirements.txt)"]
+      },
+      "security": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 75, "evidence": "0 bandit issues."},
+          "secret_management": {"score": 80, "evidence": "No secrets found."},
+          "dependency_security": {"score": 60, "evidence": "Reputable dependencies, but unpinned."},
+          "data_security": {"score": 70, "evidence": "Pickle execution risk documented."},
+          "access_control": {"score": 75, "evidence": "Local execution, no exposed auth."}
+        },
+        "reasoning": "Security posture is clean, mostly due to the simplicity of the application.",
+        "strengths": ["No vulnerabilities detected"],
+        "weaknesses": ["Dependencies unpinned"],
+        "recommendations": ["Pin dependencies"]
+      },
+      "mlops": {
+        "overall_score": 30,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 30, "evidence": "Manual experiment_log.json."},
+          "data_versioning": {"score": 15, "evidence": "No data versioning tool."},
+          "pipeline_automation": {"score": 25, "evidence": "Manual training pipeline."},
+          "model_registry": {"score": 40, "evidence": "Manual file-based registry."},
+          "reproducibility": {"score": 25, "evidence": "Hard to reproduce training without automation."}
+        },
+        "reasoning": "MLOps practices are primitive, relying on manual JSON logs rather than modern tracking tools.",
+        "strengths": ["Attempt at experiment logging"],
+        "weaknesses": ["No automated ML pipeline", "No DVC or MLflow"],
+        "recommendations": ["Implement MLflow"]
+      },
+      "runtime": {
+        "overall_score": 50,
+        "dimension_scores": {
+          "model_loading": {"score": 60, "evidence": "Multiple pickled models available."},
+          "inference_execution": {"score": 50, "evidence": "Flask server documented."},
+          "api_contract": {"score": 60, "evidence": "JSON input/output documented."},
+          "performance": {"score": 45, "evidence": "Fast inference expected but undocumented."},
+          "runtime_documentation": {"score": 50, "evidence": "API usage is documented."}
+        },
+        "reasoning": "The Flask server provides a functional API, but the lack of a standardized entrypoint makes execution awkward.",
+        "strengths": ["Flask API implemented"],
+        "weaknesses": ["No standard main.py entrypoint"],
+        "recommendations": ["Standardize entrypoint"]
+      },
+      "team_workflow": {
+        "overall_score": 55,
+        "dimension_scores": {
+          "commit_activity": {"score": 35, "evidence": "Low commit count (11)."},
+          "collaboration": {"score": 75, "evidence": "3 authors, balanced contributions, PRs used."},
+          "commit_quality": {"score": 30, "evidence": "Poor commit messages, large commits."},
+          "branching_strategy": {"score": 70, "evidence": "Develop and feature branches utilized."},
+          "process_maturity": {"score": 60, "evidence": "PRs used for merges."}
+        },
+        "reasoning": "Despite low volume, the team demonstrates good collaborative practices like branching and PR reviews.",
+        "strengths": ["Collaborative development via PRs", "Feature branches"],
+        "weaknesses": ["Low commit volume", "Poor commit messages"],
+        "recommendations": ["Commit more frequently with smaller changes"]
+      },
+      "data_quality": {
+        "overall_score": 70,
+        "dimension_scores": {
+          "data_availability": {"score": 65, "evidence": "19 CSV/JSON datasets."},
+          "data_provenance": {"score": 85, "evidence": "Excellent documentation of Kaggle sources."},
+          "data_splitting": {"score": 75, "evidence": "Cross-validation used for hyperparameter tuning."},
+          "data_pipeline": {"score": 60, "evidence": "Ingestion pipeline diagrammed."},
+          "data_quality_checks": {"score": 55, "evidence": "Priority ordering and normalization present."}
+        },
+        "reasoning": "Data provenance and cross-validation techniques are strong, though a formal data directory and validation pipeline are missing.",
+        "strengths": ["Thorough data provenance", "Cross-validation usage"],
+        "weaknesses": ["No dedicated data directory"],
+        "recommendations": ["Formalize data validation checks"]
+      },
+      "ai_explanations": {
+        "overall_score": 25,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLMs."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompts."},
+          "explanation_quality": {"score": 45, "evidence": "Confidence Score Engine provides interpretability."},
+          "transparency": {"score": 50, "evidence": "Formulas documented."},
+          "interpretability": {"score": 35, "evidence": "Statistical interpretability present."}
+        },
+        "reasoning": "Provides confidence scores but lacks narrative AI explanations.",
+        "strengths": ["Confidence Score Engine"],
+        "weaknesses": ["No natural language explanations"],
+        "recommendations": ["Add generative AI explanations"]
+      }
+    },
+    "Goal Jyolsyan": {
+      "infrastructure": {
+        "overall_score": 40,
+        "dimension_scores": {
+          "environment_setup": {"score": 50, "evidence": "requirements.txt and setup scripts present."},
+          "dependency_management": {"score": 45, "evidence": "requirements.txt but no lock file."},
+          "offline_execution": {"score": 40, "evidence": "Local execution possible, DVC remote missing."},
+          "reproducibility": {"score": 30, "evidence": "No Dockerfile."},
+          "infrastructure_documentation": {"score": 55, "evidence": "Quickstart and MLOps guides available."}
+        },
+        "reasoning": "Goal Jyolsyan provides decent setup scripts, but lacks containerization for robust reproducibility.",
+        "strengths": ["Multiple setup guides", "requirements.txt"],
+        "weaknesses": ["No Dockerfile"],
+        "recommendations": ["Containerize application"]
+      },
+      "engineering": {
+        "overall_score": 50,
+        "dimension_scores": {
+          "code_complexity": {"score": 50, "evidence": "Good directory organization."},
+          "static_analysis": {"score": 20, "evidence": "No linting tools run."},
+          "cicd": {"score": 75, "evidence": "Actual .gitlab-ci.yml pipeline configured."},
+          "code_quality_tooling": {"score": 50, "evidence": "CI/CD exists but doesn't seem to run quality gates."},
+          "dependency_hygiene": {"score": 50, "evidence": "Standard ML dependencies."}
+        },
+        "reasoning": "The presence of a CI/CD pipeline elevates the engineering score, though it lacks static analysis integration.",
+        "strengths": ["CI/CD pipeline implemented"],
+        "weaknesses": ["No static analysis"],
+        "recommendations": ["Add linting and formatting to CI/CD"]
+      },
+      "testing": {
+        "overall_score": 15,
+        "dimension_scores": {
+          "test_presence": {"score": 10, "evidence": "No test directory."},
+          "test_execution": {"score": 15, "evidence": "0 tests discovered."},
+          "coverage": {"score": 5, "evidence": "No coverage."},
+          "test_quality": {"score": 15, "evidence": "No tests exist."},
+          "test_infrastructure": {"score": 25, "evidence": "CI/CD pipeline could support testing."}
+        },
+        "reasoning": "Despite having a CI/CD pipeline, the team has implemented zero tests.",
+        "strengths": ["CI/CD pipeline available"],
+        "weaknesses": ["No tests written"],
+        "recommendations": ["Write tests and run them in CI/CD"]
+      },
+      "documentation": {
+        "overall_score": 70,
+        "dimension_scores": {
+          "readme_quality": {"score": 75, "evidence": "Good README with architecture section."},
+          "installation_docs": {"score": 60, "evidence": "Dedicated quickstart guide."},
+          "api_docs": {"score": 65, "evidence": "6-model ensemble documented."},
+          "architecture_docs": {"score": 85, "evidence": "Ensemble logic well explained."},
+          "maintenance_docs": {"score": 75, "evidence": "Dedicated MLOps setup document."}
+        },
+        "reasoning": "Documentation is highly organized across multiple specialized files.",
+        "strengths": ["Specialized documentation files", "Clear architecture explanations"],
+        "weaknesses": ["No dedicated docs/ folder"],
+        "recommendations": ["Consolidate docs into a docs/ directory"]
+      },
+      "security": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 75, "evidence": "0 bandit issues."},
+          "secret_management": {"score": 85, "evidence": "No secrets found."},
+          "dependency_security": {"score": 65, "evidence": "Standard dependencies."},
+          "data_security": {"score": 70, "evidence": "Standard ML security posture."},
+          "access_control": {"score": 75, "evidence": "Local execution."}
+        },
+        "reasoning": "Security posture is clean, but relies on lack of complexity rather than proactive controls.",
+        "strengths": ["No vulnerabilities found"],
+        "weaknesses": ["No active security scanning in CI/CD"],
+        "recommendations": ["Add SAST scanning to CI/CD pipeline"]
+      },
+      "mlops": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 75, "evidence": "MLflow tracking configured."},
+          "data_versioning": {"score": 80, "evidence": "DVC pipeline defined with clean and train stages."},
+          "pipeline_automation": {"score": 80, "evidence": "Formal DVC pipeline definition."},
+          "model_registry": {"score": 70, "evidence": "DVC tracks models, though no registry file."},
+          "reproducibility": {"score": 85, "evidence": "dvc.lock provides reproducibility."}
+        },
+        "reasoning": "Goal Jyolsyan possesses the most advanced MLOps infrastructure, utilizing both DVC and MLflow effectively.",
+        "strengths": ["DVC pipeline", "MLflow configured"],
+        "weaknesses": ["No MLflow runs recorded", "No DVC remote"],
+        "recommendations": ["Log actual experiments to MLflow", "Set up DVC remote storage"]
+      },
+      "runtime": {
+        "overall_score": 45,
+        "dimension_scores": {
+          "model_loading": {"score": 60, "evidence": "Versioned models present."},
+          "inference_execution": {"score": 45, "evidence": "No standard entrypoint, but scripts exist."},
+          "api_contract": {"score": 50, "evidence": "Basic output documentation."},
+          "performance": {"score": 40, "evidence": "No latency documented."},
+          "runtime_documentation": {"score": 50, "evidence": "Startup documented via quickstart."}
+        },
+        "reasoning": "Runtime execution requires running custom scripts without a standardized API or entrypoint.",
+        "strengths": ["Versioned models"],
+        "weaknesses": ["No API server", "No standard entrypoint"],
+        "recommendations": ["Develop an API server for inference"]
+      },
+      "team_workflow": {
+        "overall_score": 60,
+        "dimension_scores": {
+          "commit_activity": {"score": 70, "evidence": "High commit count (56)."},
+          "collaboration": {"score": 50, "evidence": "2 authors, but heavily skewed (82%)."},
+          "commit_quality": {"score": 55, "evidence": "Highest conventional commit rate (28%)."},
+          "branching_strategy": {"score": 65, "evidence": "Develop branch utilized."},
+          "process_maturity": {"score": 60, "evidence": "CI/CD integration shows maturity."}
+        },
+        "reasoning": "Good commit hygiene and branch usage, though collaboration is heavily skewed to one developer.",
+        "strengths": ["High conventional commit rate", "CI/CD usage"],
+        "weaknesses": ["Unbalanced contributor effort", "No PR reviews found"],
+        "recommendations": ["Implement PR reviews"]
+      },
+      "data_quality": {
+        "overall_score": 65,
+        "dimension_scores": {
+          "data_availability": {"score": 60, "evidence": "10 datasets available."},
+          "data_provenance": {"score": 55, "evidence": "Sources mentioned but not clearly linked."},
+          "data_splitting": {"score": 80, "evidence": "Proper train/test splits and data drift mitigation."},
+          "data_pipeline": {"score": 75, "evidence": "DVC data cleaning pipeline."},
+          "data_quality_checks": {"score": 65, "evidence": "Data whitelisting and normalization documented."}
+        },
+        "reasoning": "Data engineering is strong with DVC pipelines and temporal drift mitigation, but datasets are limited.",
+        "strengths": ["DVC data pipeline", "Temporal drift handling"],
+        "weaknesses": ["Limited datasets", "Poor provenance linking"],
+        "recommendations": ["Expand datasets and explicitly document sources"]
+      },
+      "ai_explanations": {
+        "overall_score": 25,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM integration."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompts."},
+          "explanation_quality": {"score": 45, "evidence": "Confidence capping provides some interpretability."},
+          "transparency": {"score": 50, "evidence": "Ensemble methodology documented."},
+          "interpretability": {"score": 45, "evidence": "Symmetric prediction adds reliability."}
+        },
+        "reasoning": "The model provides transparent statistical confidence metrics, but no AI explanations.",
+        "strengths": ["Confidence capping methodology"],
+        "weaknesses": ["No narrative explanations"],
+        "recommendations": ["Integrate LLM to explain the ensemble consensus"]
+      }
+    },
+    "Paul Neerali": {
+      "infrastructure": {
+        "overall_score": 65,
+        "dimension_scores": {
+          "environment_setup": {"score": 75, "evidence": "Pinned requirements.txt and detailed quickstart."},
+          "dependency_management": {"score": 70, "evidence": "Strict pinned versions, Python 3.12 requirement."},
+          "offline_execution": {"score": 80, "evidence": "Explicit offline guarantee (< 30s)."},
+          "reproducibility": {"score": 65, "evidence": "Reproducible via strict requirements, no Dockerfile."},
+          "infrastructure_documentation": {"score": 75, "evidence": "Excellent RETRAIN.md and quickstart."}
+        },
+        "reasoning": "The most robust infrastructure of any team, with strictly pinned dependencies and explicit reproducibility steps, missing only containerization.",
+        "strengths": ["Pinned dependencies", "Offline execution guarantee"],
+        "weaknesses": ["No Dockerfile"],
+        "recommendations": ["Containerize the application via Docker"]
+      },
+      "engineering": {
+        "overall_score": 55,
+        "dimension_scores": {
+          "code_complexity": {"score": 65, "evidence": "11 well-separated source files in src/."},
+          "static_analysis": {"score": 25, "evidence": "No linting tools utilized."},
+          "cicd": {"score": 35, "evidence": "No CI/CD pipeline."},
+          "code_quality_tooling": {"score": 70, "evidence": "Strong automated Python scripts (daily_refresh)."},
+          "dependency_hygiene": {"score": 85, "evidence": "Strict dependency management."}
+        },
+        "reasoning": "Engineering design is highly modular and thoughtful (e.g., rollback guards), though it lacks formal CI/CD and static analysis tools.",
+        "strengths": ["Modular design", "Rollback guards in scripts"],
+        "weaknesses": ["No CI/CD", "No static analysis"],
+        "recommendations": ["Implement CI/CD", "Add mypy and linting"]
+      },
+      "testing": {
+        "overall_score": 60,
+        "dimension_scores": {
+          "test_presence": {"score": 70, "evidence": "10 tests present."},
+          "test_execution": {"score": 65, "evidence": "pytest configured and documented."},
+          "coverage": {"score": 40, "evidence": "No coverage reporting."},
+          "test_quality": {"score": 75, "evidence": "Contract testing implemented for output schemas."},
+          "test_infrastructure": {"score": 60, "evidence": "pytest used alongside evaluation scripts."}
+        },
+        "reasoning": "Testing is focused and high-value (contract testing), which prevents regressions in API output format.",
+        "strengths": ["Contract tests for API schemas", "Evaluation bake-offs"],
+        "weaknesses": ["Low total test volume", "No test coverage tracking"],
+        "recommendations": ["Expand unit tests", "Implement coverage tracking"]
+      },
+      "documentation": {
+        "overall_score": 90,
+        "dimension_scores": {
+          "readme_quality": {"score": 90, "evidence": "Exceptional README with metrics and usage."},
+          "installation_docs": {"score": 90, "evidence": "Clear setup steps for Colab and local."},
+          "api_docs": {"score": 85, "evidence": "API endpoints documented."},
+          "architecture_docs": {"score": 95, "evidence": "Full ENGINEERING.md technical reference."},
+          "maintenance_docs": {"score": 95, "evidence": "RETRAIN.md provides operational runbooks."}
+        },
+        "reasoning": "Industry-leading documentation across architecture, API usage, and operations.",
+        "strengths": ["ENGINEERING.md reference", "RETRAIN.md runbooks", "Transparent metrics"],
+        "weaknesses": ["No auto-generated API docs (e.g., Swagger)"],
+        "recommendations": ["Host API documentation using FastAPI's Swagger UI"]
+      },
+      "security": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 75, "evidence": "0 bandit issues."},
+          "secret_management": {"score": 80, "evidence": "No secrets found."},
+          "dependency_security": {"score": 80, "evidence": "Pinned dependencies mitigate supply chain risks."},
+          "data_security": {"score": 75, "evidence": "Sensitive data excluded from git."},
+          "access_control": {"score": 75, "evidence": "Local QA API only."}
+        },
+        "reasoning": "Strong security fundamentals, particularly regarding dependency pinning and secret exclusion.",
+        "strengths": ["Pinned dependencies", "No vulnerabilities"],
+        "weaknesses": ["No explicit security documentation"],
+        "recommendations": ["Add a SECURITY.md"]
+      },
+      "mlops": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 75, "evidence": "MLflow configured."},
+          "data_versioning": {"score": 65, "evidence": "DVC configured but no remote."},
+          "pipeline_automation": {"score": 85, "evidence": "Robust daily_refresh.py script."},
+          "model_registry": {"score": 90, "evidence": "Exceptional registry.json tracking metrics per version."},
+          "reproducibility": {"score": 75, "evidence": "Highly reproducible via pinned dependencies and scripts."}
+        },
+        "reasoning": "Paul Neerali exhibits excellent MLOps capabilities through custom scripting and registry tracking, integrating MLflow and DVC.",
+        "strengths": ["Version metrics in registry.json", "Automated retraining script with rollback"],
+        "weaknesses": ["No CI/CD triggering the pipeline"],
+        "recommendations": ["Automate pipeline execution via CI/CD schedulers"]
+      },
+      "runtime": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "model_loading": {"score": 80, "evidence": "Versioned pickles, easily loaded."},
+          "inference_execution": {"score": 75, "evidence": "FastAPI, CLI, and Colab support."},
+          "api_contract": {"score": 80, "evidence": "Strict JSON output contract enforced by tests."},
+          "performance": {"score": 75, "evidence": "SLA defined (< 30s) and fast LightGBM models."},
+          "runtime_documentation": {"score": 70, "evidence": "Usage thoroughly documented."}
+        },
+        "reasoning": "The runtime is flexible, highly available across interfaces, and guarantees an explicit SLA.",
+        "strengths": ["FastAPI server", "Strict output contracts", "Offline execution SLA"],
+        "weaknesses": ["No standard entrypoint (main.py)"],
+        "recommendations": ["Standardize entrypoint"]
+      },
+      "team_workflow": {
+        "overall_score": 80,
+        "dimension_scores": {
+          "commit_activity": {"score": 90, "evidence": "118 commits, highly active."},
+          "collaboration": {"score": 80, "evidence": "4 authors, balanced contributions."},
+          "commit_quality": {"score": 55, "evidence": "30% conventional commits, healthy sizes."},
+          "branching_strategy": {"score": 85, "evidence": "Systematic feature branches used."},
+          "process_maturity": {"score": 80, "evidence": "Mature branching and collaboration."}
+        },
+        "reasoning": "The most effective team workflow observed, with high activity, multiple authors, and organized feature branching.",
+        "strengths": ["High collaboration", "Structured feature branching", "Healthy commit sizes"],
+        "weaknesses": ["Lack of PR merges in history", "Low conventional commit rate"],
+        "recommendations": ["Enforce PRs for code review", "Adopt conventional commits"]
+      },
+      "data_quality": {
+        "overall_score": 80,
+        "dimension_scores": {
+          "data_availability": {"score": 85, "evidence": "323 data files."},
+          "data_provenance": {"score": 85, "evidence": "Extensive attribution of diverse sources."},
+          "data_splitting": {"score": 75, "evidence": "Honest time-based holdout evaluation."},
+          "data_pipeline": {"score": 85, "evidence": "Robust data monitoring and cleaning scripts."},
+          "data_quality_checks": {"score": 80, "evidence": "Data drift monitoring implemented."}
+        },
+        "reasoning": "Industry-leading data quality practices, featuring large datasets, rigorous holdout validation, and drift monitoring.",
+        "strengths": ["Time-based holdout validation", "Data drift monitoring", "Extensive dataset"],
+        "weaknesses": ["Manual DVC tracking lacking full integration"],
+        "recommendations": ["Fully integrate DVC for data versioning"]
+      },
+      "ai_explanations": {
+        "overall_score": 40,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLMs utilized."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompts."},
+          "explanation_quality": {"score": 70, "evidence": "Generates plain-English analytical explanations."},
+          "transparency": {"score": 75, "evidence": "Highly transparent model metrics and evaluation."},
+          "interpretability": {"score": 65, "evidence": "Robust QA tools for prediction diffing and metrics."}
+        },
+        "reasoning": "Although lacking generative AI, the statistical explanations and bespoke QA tools offer exceptional interpretability.",
+        "strengths": ["Plain-English analytical explanations", "QA console for prediction analysis"],
+        "weaknesses": ["No LLM narrative"],
+        "recommendations": ["Enhance explanations with LLMs"]
+      }
+    },
+    "SoccerSense": {
+      "infrastructure": {
+        "overall_score": 50,
+        "dimension_scores": {
+          "environment_setup": {"score": 60, "evidence": "requirements.txt and FastAPI setup documented."},
+          "dependency_management": {"score": 50, "evidence": "requirements.txt without pinning."},
+          "offline_execution": {"score": 55, "evidence": "Containerized execution possible offline."},
+          "reproducibility": {"score": 65, "evidence": "Dockerfile present for robust reproducibility."},
+          "infrastructure_documentation": {"score": 50, "evidence": "Basic setup section, but has broken links."}
+        },
+        "reasoning": "The presence of a Dockerfile significantly boosts reproducibility, though dependency pinning is absent.",
+        "strengths": ["Dockerfile containerization"],
+        "weaknesses": ["Unpinned dependencies", "Broken links in documentation"],
+        "recommendations": ["Pin dependencies", "Add docker-compose for orchestration"]
+      },
+      "engineering": {
+        "overall_score": 35,
+        "dimension_scores": {
+          "code_complexity": {"score": 45, "evidence": "Fairly organized directory structure."},
+          "static_analysis": {"score": 15, "evidence": "No static analysis tools."},
+          "cicd": {"score": 10, "evidence": "No CI/CD pipeline."},
+          "code_quality_tooling": {"score": 45, "evidence": "API and UI integration is technically competent."},
+          "dependency_hygiene": {"score": 50, "evidence": "Standard machine learning dependencies."}
+        },
+        "reasoning": "Engineering architecture (FastAPI + Docker) is competent, but lacks essential quality assurance tooling like CI/CD and linting.",
+        "strengths": ["API architecture", "Dockerization"],
+        "weaknesses": ["No CI/CD", "No static analysis"],
+        "recommendations": ["Implement a CI/CD pipeline", "Add linting tools"]
+      },
+      "testing": {
+        "overall_score": 15,
+        "dimension_scores": {
+          "test_presence": {"score": 35, "evidence": "tests/ directory exists."},
+          "test_execution": {"score": 15, "evidence": "0 tests discovered, tests failed execution."},
+          "coverage": {"score": 5, "evidence": "No coverage."},
+          "test_quality": {"score": 10, "evidence": "No implement test cases."},
+          "test_infrastructure": {"score": 15, "evidence": "Placeholder directory only."}
+        },
+        "reasoning": "A test directory exists, but the lack of actual test cases provides no regression protection.",
+        "strengths": ["Test directory structure established"],
+        "weaknesses": ["Zero tests written", "Test execution fails"],
+        "recommendations": ["Write actual unit and integration tests"]
+      },
+      "documentation": {
+        "overall_score": 60,
+        "dimension_scores": {
+          "readme_quality": {"score": 70, "evidence": "Lengthy README with architecture details."},
+          "installation_docs": {"score": 60, "evidence": "Setup instructions present."},
+          "api_docs": {"score": 65, "evidence": "FastAPI endpoints mentioned."},
+          "architecture_docs": {"score": 70, "evidence": "ASCII architecture diagrams and methodology explained."},
+          "maintenance_docs": {"score": 40, "evidence": "No changelog or runbooks."}
+        },
+        "reasoning": "Documentation covers architecture well but suffers from broken links and lacks maintenance guides.",
+        "strengths": ["Architecture documentation"],
+        "weaknesses": ["Broken documentation links", "No maintenance or retrain guides"],
+        "recommendations": ["Fix broken links", "Add operational runbooks"]
+      },
+      "security": {
+        "overall_score": 75,
+        "dimension_scores": {
+          "vulnerability_scanning": {"score": 75, "evidence": "0 bandit issues detected."},
+          "secret_management": {"score": 80, "evidence": "No hardcoded secrets."},
+          "dependency_security": {"score": 60, "evidence": "Standard dependencies, unpinned."},
+          "data_security": {"score": 80, "evidence": "Docker isolation protects host environment."},
+          "access_control": {"score": 75, "evidence": "Local API."}
+        },
+        "reasoning": "Docker execution provides strong isolation, complementing an absence of static vulnerabilities.",
+        "strengths": ["Docker container isolation", "No vulnerabilities detected"],
+        "weaknesses": ["Dependencies unpinned"],
+        "recommendations": ["Pin dependencies"]
+      },
+      "mlops": {
+        "overall_score": 25,
+        "dimension_scores": {
+          "experiment_tracking": {"score": 10, "evidence": "No MLflow."},
+          "data_versioning": {"score": 15, "evidence": "No DVC."},
+          "pipeline_automation": {"score": 35, "evidence": "API endpoints available for retraining."},
+          "model_registry": {"score": 35, "evidence": "Manual versioning by filename."},
+          "reproducibility": {"score": 40, "evidence": "Docker aids reproducibility, but ML pipeline is not reproducible."}
+        },
+        "reasoning": "MLOps practices are virtually non-existent, relying entirely on manual file versioning.",
+        "strengths": ["API endpoints for retraining"],
+        "weaknesses": ["No formal MLOps tooling", "Manual versioning"],
+        "recommendations": ["Adopt MLflow for tracking", "Implement model registry"]
+      },
+      "runtime": {
+        "overall_score": 60,
+        "dimension_scores": {
+          "model_loading": {"score": 65, "evidence": "Multiple small pickled models."},
+          "inference_execution": {"score": 65, "evidence": "FastAPI and interactive browser UI."},
+          "api_contract": {"score": 60, "evidence": "API documented via FastAPI Swagger."},
+          "performance": {"score": 55, "evidence": "Very small models imply fast inference."},
+          "runtime_documentation": {"score": 55, "evidence": "UI and API documented."}
+        },
+        "reasoning": "The application offers a competent runtime environment via a containerized FastAPI backend and a browser UI.",
+        "strengths": ["FastAPI backend", "Containerized runtime", "Browser UI"],
+        "weaknesses": ["No standard entrypoint file"],
+        "recommendations": ["Implement a standard CLI entrypoint"]
+      },
+      "team_workflow": {
+        "overall_score": 30,
+        "dimension_scores": {
+          "commit_activity": {"score": 50, "evidence": "34 commits."},
+          "collaboration": {"score": 25, "evidence": "Highly skewed to one author (94%)."},
+          "commit_quality": {"score": 25, "evidence": "Poor commit messages, very large commits."},
+          "branching_strategy": {"score": 20, "evidence": "Direct commits to main branch."},
+          "process_maturity": {"score": 20, "evidence": "No PRs or review process."}
+        },
+        "reasoning": "Workflow indicates a solo project with poor commit hygiene and no collaboration mechanisms.",
+        "strengths": ["Sustained commits"],
+        "weaknesses": ["Effectively solo development", "Large, uninformative commits", "No feature branches"],
+        "recommendations": ["Adopt feature branching and conventional commits"]
+      },
+      "data_quality": {
+        "overall_score": 30,
+        "dimension_scores": {
+          "data_availability": {"score": 35, "evidence": "Only 4 data files included."},
+          "data_provenance": {"score": 20, "evidence": "No source attribution provided."},
+          "data_splitting": {"score": 25, "evidence": "No model evaluation splits documented."},
+          "data_pipeline": {"score": 40, "evidence": "API endpoint for data ingestion present."},
+          "data_quality_checks": {"score": 30, "evidence": "No validation evident."}
+        },
+        "reasoning": "Data quality is the weakest link, suffering from a severe lack of data, no source attribution, and no validation processes.",
+        "strengths": ["Data ingestion API capability"],
+        "weaknesses": ["Extremely limited dataset", "No source attribution", "No validation"],
+        "recommendations": ["Source and include comprehensive datasets", "Document data provenance"]
+      },
+      "ai_explanations": {
+        "overall_score": 20,
+        "dimension_scores": {
+          "llm_integration": {"score": 0, "evidence": "No LLM capabilities."},
+          "prompt_engineering": {"score": 0, "evidence": "No prompts."},
+          "explanation_quality": {"score": 40, "evidence": "Isotonic calibration and Bayesian shrinkage provide advanced statistical rigor."},
+          "transparency": {"score": 40, "evidence": "Architecture is documented."},
+          "interpretability": {"score": 35, "evidence": "Score matrix visualization in UI."}
+        },
+        "reasoning": "While the statistical model is robust and visualized in the UI, there is no AI-driven narrative explanation layer.",
+        "strengths": ["UI visualizations", "Rigorous statistical methodology"],
+        "weaknesses": ["No narrative AI explanations"],
+        "recommendations": ["Add generative AI explanations to interpret the score matrix"]
+      }
+    }
+  }
+}
