@@ -191,12 +191,14 @@ _GLOBAL_TEMPLATES = {
         "team-final-summary": "team-final-summary.md",
         "model-analytics": "model-analytics.md",
         "team-model-analytics": "team-model-analytics.md",
+        "global-report": "global-report.md",
     },
     "html": {
         "leaderboard": "global-leaderboard.html",
         "team-final-summary": "team-final-summary.html",
         "model-analytics": "model-analytics.html",
         "team-model-analytics": "team-model-analytics.html",
+        "global-report": "global-report.html",
     },
 }
 

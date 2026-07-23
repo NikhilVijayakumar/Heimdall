@@ -145,6 +145,14 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
 
     team_files = collect_team_files(html_dir)
+
+    if not args.team:
+        global_report = os.path.join(html_dir, "global-report.html")
+        if os.path.isfile(global_report):
+            global_pdf_path = os.path.join(out_dir, "global.pdf")
+            print(f"  global: 1 page -> {global_pdf_path}")
+            html_to_pdf_batch([global_report], global_pdf_path)
+
     if not team_files:
         print(f"No team HTML files found in {html_dir}")
         return

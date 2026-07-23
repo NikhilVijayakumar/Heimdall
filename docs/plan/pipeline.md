@@ -42,7 +42,7 @@ Registers teams from `config/data.json` into `knowledge.db`, creates tables, see
 ```bash
 python .samgraha/scripts/schema/init_schema.py
 python .samgraha/scripts/usecase-1-init/run_hackathon.py \
-  --standard python_hackathon \
+ 
   --deterministic-only
 ```
 
@@ -57,7 +57,7 @@ Run semantic audit for each team×domain×model combination. Each model independ
 ```bash
 # For each model (gemini-3.1-pro, gemini-3.5-flash, opencode/big-pickle, deepseek):
 python .samgraha/scripts/usecase-2-semantic/run_semantic_audit.py \
-  --standard python_hackathon \
+ 
   --model <model-name> \
   --team <team-name> \
   --domain <domain-key>
@@ -72,10 +72,9 @@ The semantic mean across all models is computed via `hackathon_semantic_domain_m
 Z-score adjustment + leaderboard. Use `--mode both` to combine deterministic + semantic.
 
 ```bash
-python .samgraha/scripts/run_calculate.py \
-  --standard python_hackathon \
+python .samgraha/scripts/run_calculate.py \ 
   --mode both \
-  --output-dir docs/report
+
 ```
 
 **Scoring formula:**
@@ -94,10 +93,9 @@ Reads from `knowledge.db`, outputs: `leaderboard.json`, `leaderboard.md`, `domai
 Per-team markdown reports + PNG charts.
 
 ```bash
-python .samgraha/scripts/run_render.py \
-  --standard python_hackathon \
+python .samgraha/scripts/run_render.py \ 
   --mode both \
-  --output-dir docs/report
+
 ```
 
 Outputs: `docs/report/<team>/` markdown files, `docs/report/charts/` PNGs
@@ -107,10 +105,9 @@ Outputs: `docs/report/<team>/` markdown files, `docs/report/charts/` PNGs
 Standalone HTML with embedded charts.
 
 ```bash
-python .samgraha/scripts/run_html.py \
-  --standard python_hackathon \
+python .samgraha/scripts/run_html.py \ 
   --mode both \
-  --output-dir docs/report
+
 ```
 
 Outputs: `docs/report/html/<team>.html`
@@ -120,9 +117,8 @@ Outputs: `docs/report/html/<team>.html`
 Merge HTML pages into PDFs.
 
 ```bash
-python .samgraha/scripts/run_pdf.py \
-  --standard python_hackathon \
-  --output-dir docs/report/pdfs
+python .samgraha/scripts/run_pdf.py \ 
+/pdfs
 ```
 
 Outputs: `docs/report/pdfs/<team>.pdf`
@@ -165,8 +161,7 @@ Each team can view their `<team>-model-analytics.html` to see:
 Run the full pipeline at once (both det + sem):
 
 ```bash
-python .samgraha/scripts/run_pipeline.py \
-  --standard python_hackathon \
+python .samgraha/scripts/run_pipeline.py \ 
   --mode both \
   --no-stop
 ```

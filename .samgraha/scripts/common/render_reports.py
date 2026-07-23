@@ -300,6 +300,18 @@ def render_all(conn, standard, output_dir, results, domain_stats, adjusted_score
         f.write(lb_md)
     print(f"  global-leaderboard.md")
 
+    # 1b. Global report — leaderboard + model analytics combined, the one
+    # file that becomes the standalone global.pdf.
+    gr_data = fetch_global_report_data(conn, standard, results, domain_stats, weights_cfg)
+    gr_template_path = os.path.join(TEMPLATES_DIR, "markdown", "global-report.md")
+    if os.path.isfile(gr_template_path):
+        with open(gr_template_path, "r", encoding="utf-8-sig") as f:
+            gr_template = f.read()
+        gr_md = chevron.render(gr_template, gr_data)
+        with open(os.path.join(output_dir, "global-report.md"), "w", encoding="utf-8") as f:
+            f.write(gr_md)
+        print("  global-report.md")
+
     # 2. Per-team reports
     for p in participants:
         pid = p["id"]
@@ -845,6 +857,36 @@ def fetch_team_model_analytics_data(conn, team_name, standard="python_hackathon"
     }
 
 
+def fetch_global_report_data(conn, standard, results, domain_stats, weights_cfg):
+    """
+    Data for global-report.md — leaderboard + model analytics combined into
+    the one document a judge would want printed standalone (global.pdf).
+    Just a merge of the two existing fetches; no new computation.
+    """
+    from hackathon_schema import get_narrative
+
+    lb = fetch_leaderboard_data(conn, results, domain_stats, weights_cfg)
+    ma = fetch_model_analytics_data(conn, standard)
+    combined = {**lb, **ma}
+    combined["narrative_blocks"] = get_narrative(conn, None, None) or []
+    return combined
+
+
+def fetch_global_report_html_data(conn, standard, results, domain_stats, weights_cfg,
+                                  rank_chart_b64=None, strictness_chart_b64=None,
+                                  domain_chart_b64=None):
+    """HTML variant of fetch_global_report_data() — adds narrative_blocks and
+    the three charts (rank distribution, model strictness, model x domain
+    heatmap) already generated for the standalone leaderboard/model-analytics
+    reports, just embedded together here."""
+    lb = fetch_leaderboard_html_data(conn, results, domain_stats, weights_cfg, rank_chart_b64=rank_chart_b64)
+    ma = fetch_model_analytics_data(conn, standard)
+    combined = {**lb, **ma}
+    combined["strictness_chart"] = strictness_chart_b64 or ""
+    combined["domain_chart"] = domain_chart_b64 or ""
+    return combined
+
+
 def _score_css(score):
     """Return CSS class based on score value."""
     if score >= 70:
@@ -1035,6 +1077,23 @@ def render_html_all(conn, standard, output_dir, results, domain_stats,
     with open(os.path.join(html_out, "global-leaderboard.html"), "w", encoding="utf-8") as f:
         f.write(lb_html)
     print("  html/global-leaderboard.html")
+
+    # 1b. Global report — leaderboard + model analytics combined, the one
+    # page that becomes the standalone global.pdf.
+    gr_data = fetch_global_report_html_data(
+        conn, standard, results, domain_stats, weights_cfg,
+        rank_chart_b64=_get_chart_b64("global-rank-distribution"),
+        strictness_chart_b64=_get_chart_b64("model-strictness"),
+        domain_chart_b64=_get_chart_b64("model-domain-heatmap"),
+    )
+    gr_template_path = os.path.join(TEMPLATES_DIR, "html", "global-report.html")
+    if os.path.isfile(gr_template_path):
+        with open(gr_template_path, "r", encoding="utf-8-sig") as f:
+            gr_template = f.read()
+        gr_html = chevron.render(gr_template, gr_data, partials_dict=partials)
+        with open(os.path.join(html_out, "global-report.html"), "w", encoding="utf-8") as f:
+            f.write(gr_html)
+        print("  html/global-report.html")
 
     # 2. Per-team reports
     for p in participants:
